@@ -1,0 +1,224 @@
+# Implementation Plan
+
+This file supersedes the role table in `DETAILED_PLAN.md` and the "Who owns what" table in
+`README.md`. Those older files use P1 to P5 with different meanings. Here **P1 to P5 follow the
+team's own split** (see Section 3). The experimental design in `DETAILED_PLAN.md` (seeds, grid,
+metrics, rules) still holds unless this file changes it.
+
+Related files: [progress.md](progress.md) (status board), [notes.md](notes.md) (facts and
+decisions), [studyGuide.md](studyGuide.md) (what everyone studies).
+
+---
+
+## 1. Does our project fit the professor's brief?
+
+**Short answer: yes, but only if we also deliver everything the Project 21 template asks for.**
+The professor's brief (`Prof. Look at the project.md`) is Project 21: one Multinomial NB on SMS
+Spam, about 3 hours of work, with an IEEE manuscript and a notebook. Our project is a superset of
+it. Its own Section 3 says *"a standard TF-IDF vectoriser misses many spam signals"* and that the
+project *"introduces the gap between bag-of-words and real text features"*. Our attacks show that
+gap with numbers, so the extension is well motivated and not off-topic.
+
+The risk is the reverse: the grader opens the template and looks for every `[INSERT]` cell. If
+those cells are missing, the extra research does not compensate. So **the compendium deliverable
+comes first**, and the attack/defense study is built on top of it.
+
+### 1.1 Requirement-by-requirement check
+
+| # | Professor requires | Our status | Action | Owner |
+| --- | --- | --- | --- | --- |
+| 1 | Load SMS Spam Collection, 5574 x 2, 747 spam / 4827 ham | Done (`src/data.py`) | none | P1 |
+| 2 | Stratified 80/20, seed 42, 4459 / 1115 | Done, tested | none | P1 |
+| 3 | Lowercase | Done | none | — |
+| 4 | **Strip punctuation** | **Missing.** We rely on CountVectorizer's tokenizer, which is different (see 1.2) | Add a `strip_punct` step to the base pipeline, then re-run baselines | P5 |
+| 5 | CountVectorizer(stop_words='english', min_df=2, max_df=0.95) | Done | none | — |
+| 6 | MultinomialNB(alpha=0.1, fit_prior=True) | Done | none | P1 |
+| 7 | EDA: shape, class counts, average length, 5 samples | Missing | Notebook cells | P1 |
+| 8 | Confusion matrix heatmap (Figure 1) | Missing | One per model | P1, P2, P3 |
+| 9 | Class distribution bar chart (Figure 2) | Missing | Notebook cell | P1 |
+| 10 | ROC / PR curve (Figure 3, optional) | Missing | Do it, it is cheap | P2 (all 3 models) |
+| 11 | Per-class precision / recall / F1 / support / **ROC-AUC**, macro and weighted rows | Only spam P/R/F1 exist | Extend `src/metrics.py` | P5 writes, model owners use |
+| 12 | Accuracy, **macro F1, weighted F1, Cohen's Kappa** | Only accuracy | Extend `src/metrics.py` | P5 |
+| 13 | **Training time, inference time per sample (ms)** | Missing | Time `fit` and `predict` | P5 helper, model owners report |
+| 14 | "Best hyperparameter configuration tried" | Hyperparameters are fixed, never tuned | Small 5-fold CV on **train only**, reported as a table | Each model owner |
+| 15 | Model-specific attributes: class priors, `feature_log_prob_`, top-5 features | Missing | NB: log-prob ratio. LR/SVM: `coef_` | Each model owner |
+| 16 | Compare with a trivial majority-class baseline | Missing | `DummyClassifier` row, about 86.6% accuracy, Kappa 0 | P1 |
+| 17 | Discussion (a) to (e), Conclusion (a) to (c) | Planned | Each owner writes theirs, P5 merges | all |
+| 18 | Notebook `Project_21_<Surname>.ipynb` | Planned as `notebooks/main.ipynb` | Name it `notebooks/Project_21_<Surname>.ipynb` | P5 |
+| 19 | IEEE manuscript, no `[INSERT]` left | Planned | `paper/` | P5 merges |
+| 20 | Challenge: "hand-crafted features or pure TF-IDF?" | Not decided | Decision D3 in `notes.md`: pure bag-of-words in the main grid, discussed explicitly. Hand-crafted features are a stretch | P5 |
+
+### 1.2 The punctuation finding (decide on Day 1)
+
+What the professor's "strip punctuation" step does to our attack outputs (measured):
+
+| Attacked word | Current pipeline tokens | After strip-punctuation |
+| --- | --- | --- |
+| `f.r.e.e` | *(nothing, the word disappears)* | `free` (**attack undone**) |
+| `cl@im` | `cl`, `im` | `clim` (still unknown, attack works) |
+| `fr33` | `fr33` | `fr33` (attack works) |
+| `clаim` (Cyrillic а) | `clаim` | `clаim` (attack works) |
+
+So the required preprocessing is already a free, partial defense against separator obfuscation.
+**Recommended decision:** make strip-punctuation part of the base pipeline (to comply with the
+brief), and report this as a finding: "the course's standard preprocessing already neutralizes
+separator tricks; leet and homoglyphs still get through." This also means A1 should use more
+digit-leet and homoglyphs and fewer separators, or it will look weak.
+
+### 1.3 Where the plan is weaker than it should be
+
+1. **LR clean spam recall is 83.9%** (SVM 89.9%, NB 93.3%), below the plan's 95% target. Decide
+   once, on train-set CV, whether LR/SVM use `class_weight="balanced"` (decision D2). Never decide
+   it after seeing attack results.
+2. **Duplicates leak.** 403 duplicate rows; 135 test messages (33 spam) appear verbatim in
+   train. This inflates clean accuracy. Run the de-duplicated check on seed 42 (moved up from
+   stretch to required, owner P1).
+3. **D2 currently trains on A1 and A2 only** (`src/run_grid.py:640`). Add A3, or label D2-vs-A3
+   as "unseen attack" everywhere.
+4. **D1 gets a 210-word vocabulary** (`src/run_grid.py:637`), not the training vocabulary
+   (3,349 words). Pass the fitted training vocabulary, or collapse and reverse-leet will almost
+   never fire.
+5. `requirements.txt` is unpinned. Pin it (`pip freeze`) before anyone produces final numbers.
+
+---
+
+## 2. Is the team split good?
+
+The split we agreed on:
+
+1. Multinomial Naive Bayes model
+2. Logistic Regression
+3. Linear SVM
+4. Defense techniques
+5. Main presenter, attack techniques, main architecture, final evaluation
+
+**What is good about it:**
+
+- It meets the professor's rule that everyone works on the technical part. Each person owns a
+  model or a method they can explain and defend in Q&A.
+- The three model owners map directly to the template: each produces a full Section 7
+  (confusion matrix, per-class metrics, Kappa, AUC, timing, top-5 features) for their model.
+- One person owns the integration, so the 60-cell grid and the paper don't fall between chairs.
+
+**What is wrong with it as written:**
+
+- **P5 is overloaded and is a single point of failure.** Three attack implementations, the grid
+  runner, 5-seed statistics, McNemar, the paper merge and the presentation is more than half the
+  project's work. Day 2 (attacks) and Day 5 (statistics) would both block on one person.
+- **P1 to P3 have little to build.** The three models already exist and train in under a second.
+  "Owning a model" alone is about one day of work, and the brief is a 3-hour exercise.
+- **P4 is fine** (D1 plus D2 is a full workload).
+
+**Recommendation: keep the five headings, but move one attack to each model owner.** Each
+attack has a natural home on one model, which gives the model owners a technical build and a
+story:
+
+| Person | Owns (headline) | Also builds | Why this attack fits this model |
+| --- | --- | --- | --- |
+| **P1** | Multinomial NB + the compendium baseline | **A2 good-word insertion**, EDA, majority baseline, duplicate check | Good-word attacks were first shown against Naive Bayes spam filters (Lowd & Meek, 2005). NB adds log-probabilities word by word, so ham words directly cancel spam words |
+| **P2** | Logistic Regression | **A3 synonym swap**, ROC/PR curves for all models | A3 queries the score. LR's `coef_` also gives white-box targets, so P2 can compare black-box and white-box attacks |
+| **P3** | Linear SVM | **A1 obfuscation**, Streamlit demo and recording | The SVM is the strongest baseline on accuracy. A1 tests whether a large margin helps against unseen tokens (it should not) |
+| **P4** | Defenses | D1 normalization, D2 adversarial training, leave-one-attack-out | unchanged |
+| **P5** | Lead: architecture, attack design, final evaluation, presenter | metrics extension, config freeze, combined attack, grid, 5 seeds, CI, McNemar, notebook, paper merge | P5 owns the **attack threat model and specification** (what an attacker may change, the strengths, the combined attack) and reviews all three attack PRs |
+
+P5 still "owns attacks" as the designer and reviewer. The code is spread across three people, so
+Day 2 does not block on one person.
+
+If the team prefers to keep all attacks with P5, the minimum change is: move the Streamlit
+demo to P3 and the de-dup check plus EDA to P1, and accept that Day 2 depends on P5.
+
+---
+
+## 3. Work breakdown per person
+
+The interfaces are fixed in `src/` (see `DETAILED_PLAN.md` Section 3). Everything works on raw
+text before the vectorizer. Attacked training data comes only from training spam.
+
+### P1: Multinomial Naive Bayes (+ A2, EDA, compendium baseline)
+- [ ] EDA cells: shape, class counts, average words, 5 samples, class-distribution chart (Fig 2)
+- [ ] Full compendium Section 7 for NB: split table, confusion matrix, per-class table with AUC,
+      overall metrics, timing (uses P5's `metrics.compendium_report`)
+- [ ] Majority-class `DummyClassifier` row
+- [ ] Inspect `class_log_prior_` and `feature_log_prob_`. Top-5 spam features by log-prob ratio
+- [ ] CV on train: alpha in {0.01, 0.1, 0.5, 1.0}, report table (keep 0.1 unless decided otherwise)
+- [ ] `attacks.add_good_words` (A2): sample from `ham_tokens` that survive the stop-word filter
+- [ ] De-duplicated sensitivity run on seed 42
+- [ ] Paper: Dataset, Preprocessing, NB model, A2
+
+### P2: Logistic Regression (+ A3, curves)
+- [ ] Full compendium Section 7 for LR
+- [ ] Top-5 features from `coef_`
+- [ ] CV on train: C in {0.1, 1, 10} x class_weight in {None, balanced} (feeds decision D2)
+- [ ] `attacks.synonym_swap` (A3): WordNet synonyms, keep a swap only if `spam_score` drops, stop
+      at `max_swaps`. Count queries per message
+- [ ] White-box variant (optional): targets = the largest positive `coef_` tokens
+- [ ] ROC and PR curves for all three models, clean versus attacked (Fig 3)
+- [ ] Paper: LR model, A3
+
+### P3: Linear SVM (+ A1, demo)
+- [ ] Full compendium Section 7 for SVM (AUC from `decision_function`, no `predict_proba`)
+- [ ] Top-5 features from `coef_`. Explain margin and support vectors in the discussion
+- [ ] CV on train: C in {0.1, 1, 10} x class_weight
+- [ ] `attacks.obfuscate` (A1): leet map, separators, Cyrillic homoglyph, `random.Random(seed)`.
+      Given 1.2, weight digit-leet and homoglyphs over separators
+- [ ] Streamlit demo `demo/app.py`: text box, model choice, score, attack buttons, defense toggle
+- [ ] 2 to 3 minute demo recording `demo/demo.mp4`
+- [ ] Paper: SVM model, A1
+
+### P4: Defenses
+- [ ] `defenses.make_normalizer(vocab)`: picklable class. NFKC, homoglyph map, collapse
+      separators, reverse leet only into known words, squeeze repeats
+- [ ] Fix the vocabulary passed in `run_grid.py` (use the fitted training vocabulary)
+- [ ] D2: augment with A1, A2 **and A3** (A3 needs a model trained on clean train first)
+- [ ] Leave-one-attack-out: train on two attacks, test on the third
+- [ ] Clean-cost check (must be under 2 accuracy points)
+- [ ] Paper: Defenses, the defense trade-offs part of the Discussion
+
+### P5: Lead, architecture, attack design, final evaluation, presenter
+- [ ] Day 1: extend `metrics.py` (macro/weighted F1, Kappa, ROC-AUC per class, timing) plus
+      `compendium_report(...)` that returns the template's tables. Add strip-punctuation to the
+      base pipeline. Pin `requirements.txt`
+- [ ] Write the attack specification (threat model, allowed edits, strengths) and review the
+      A1/A2/A3 PRs
+- [ ] Freeze `src/config.py` on Day 3
+- [ ] Grid: seed 42 (60 cells), then seeds 42, 1, 2, 3, 4. Write `results/summary_ci.csv`
+      and `results/mcnemar.csv`
+- [ ] Plots: damage vs strength, before/after bars, confusion matrices `results/cm_*.png`
+- [ ] Notebook `notebooks/Project_21_<Surname>.ipynb` runs top to bottom
+- [ ] Paper: abstract, intro, results, discussion merge, conclusion. Lead presenter
+
+### Shared
+- [ ] Human evaluation (Day 5), rotating: P1 rates P2's A3 samples, P2 rates P3's A1 samples,
+      P3 rates P1's A2 samples. 10 per attack, scale 1 to 3, in `human_eval/sheet.csv`
+- [ ] Everyone reviews one other person's paper section and one PR
+
+---
+
+## 4. Schedule
+
+Assumed: Day 1 = Fri 4 Dec 2026, submission on Fri 11 Dec. **Confirm the exact deadline and
+shift the dates if needed.** Daily 15-minute standup, evening push.
+
+| Day | Date | Goal | Gate (must be true at night) |
+| --- | --- | --- | --- |
+| 1 | Fri 4 Dec | Everyone studies the common part of `studyGuide.md`. Decisions D1 to D4 made. P5 extends metrics and preprocessing. Attack owners start | `pytest` green; baselines re-run with strip-punctuation |
+| 2 | Sat 5 Dec | All three attacks implemented. Compendium Section 7 done for all 3 models (clean) | **Checkpoint:** 10 attacked samples per attack read OK, and NB recall drops at least 10 points under one attack |
+| 3 | Sun 6 Dec | Strengths frozen in `config.py`. Base grid seed 42. Damage-vs-strength plot. D2 drafted. Demo skeleton | `results/grid_seed42_base.csv`, `results/damage_vs_strength.png` |
+| 4 | Mon 7 Dec | D1 and D2 done. Full 60-cell grid for seed 42. Leave-one-attack-out. Everyone writes a section skeleton | `results/grid_seed42.csv` has 60 rows |
+| 5 | Tue 8 Dec | 5 seeds, CI, McNemar. Human eval. Demo finished. Notebook assembled | `summary_ci.csv`, `mcnemar.csv`, `human_eval/sheet.csv` |
+| 6 | Wed 9 Dec | Paper written from `results/`. Demo recorded. Final figures | Full draft, no `[INSERT]` left |
+| 7 | Thu 10 Dec | Fresh-clone test by a non-author. Fixes. Rehearse twice (everyone speaks). Stretch | Definition of done (below) all ticked |
+
+---
+
+## 5. Definition of done
+
+- [ ] Every `[INSERT]` in the professor's template is filled for NB, and the same tables exist for LR and SVM
+- [ ] All three attacks, both defenses and all three models appear in the final table
+- [ ] 5 seeds with 95% CI. At least one McNemar test reported
+- [ ] Human meaning check done and reported
+- [ ] Duplicate-leakage check reported
+- [ ] Every number in the paper comes from a file in `results/`
+- [ ] A non-author runs the notebook from a fresh clone and gets the same tables
+- [ ] Live demo works, and a recording exists as backup
+- [ ] Every member can explain every part of the project in one minute (`studyGuide.md`)
