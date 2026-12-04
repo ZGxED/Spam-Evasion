@@ -10,6 +10,12 @@ decisions), [studyGuide.md](studyGuide.md) (what everyone studies).
 
 ---
 
+> **Status, 4 Dec evening:** Days 1 to 3 of the code are done ahead of schedule (attacks, checkpoint,
+> frozen strengths, damage-vs-strength figure, D2, 30 of 60 grid cells). The attack code was
+> written ahead of its owners: **P1, P2 and P3 must each review and fully own their attack**
+> before Day 4, because the professor requires everyone to take part in the technical work and
+> anyone can be asked about any line. See `selfTest.md`.
+
 ## 1. Does our project fit the professor's brief?
 
 **Short answer: yes, but only if we also deliver everything the Project 21 template asks for.**
@@ -114,7 +120,7 @@ story:
 | --- | --- | --- | --- |
 | **P1** | Multinomial NB + the compendium baseline | **A2 good-word insertion**, EDA, majority baseline, duplicate check | Good-word attacks were first shown against Naive Bayes spam filters (Lowd & Meek, 2005). NB adds log-probabilities word by word, so ham words directly cancel spam words |
 | **P2** | Logistic Regression | **A3 synonym swap**, ROC/PR curves for all models | A3 queries the score. LR's `coef_` also gives white-box targets, so P2 can compare black-box and white-box attacks |
-| **P3** | Linear SVM | **A1 obfuscation**, Streamlit demo and recording | The SVM is the strongest baseline on accuracy. A1 tests whether a large margin helps against unseen tokens (it should not) |
+| **P3** | Linear SVM | **A1 obfuscation**, the final UI (built at the end) and recording | The SVM is the strongest baseline on accuracy. A1 tests whether a large margin helps against unseen tokens (it should not) |
 | **P4** | Defenses | D1 normalization, D2 adversarial training, leave-one-attack-out | unchanged |
 | **P5** | Lead: architecture, attack design, final evaluation, presenter | metrics extension, config freeze, combined attack, grid, 5 seeds, CI, McNemar, notebook, paper merge | P5 owns the **attack threat model and specification** (what an attacker may change, the strengths, the combined attack) and reviews all three attack PRs |
 
@@ -136,7 +142,7 @@ text before the vectorizer. Attacked training data comes only from training spam
 - [ ] Majority-class `DummyClassifier` row
 - [ ] Inspect `class_log_prior_` and `feature_log_prob_`. Top-5 spam features by log-prob ratio
 - [ ] Report the alpha CV table from `results/decision_q2_cv.csv` and explain it (alpha stays 0.1)
-- [ ] `attacks.add_good_words` (A2): sample from `ham_tokens` that survive the stop-word filter
+- [x] `attacks.add_good_words` (A2): implemented 4 Dec. **P1 must review it, own it and be able to explain every line** (`attackSpec.md`)
 - [ ] De-duplicated sensitivity run on seed 42
 - [ ] Paper: Dataset, Preprocessing, NB model, A2
 
@@ -144,27 +150,30 @@ text before the vectorizer. Attacked training data comes only from training spam
 - [ ] Full compendium Section 7 for LR
 - [ ] Top-5 features from `coef_`
 - [ ] Report the LR CV table from `results/decision_q2_cv.csv` and explain why balanced weights fix recall
-- [ ] `attacks.synonym_swap` (A3): WordNet synonyms, keep a swap only if `spam_score` drops, stop
-      at `max_swaps`. Count queries per message
+- [x] `attacks.synonym_swap` (A3): implemented 4 Dec (about 190 queries per message). **P2 must
+      review it, own it and be able to explain every line** (`attackSpec.md`)
 - [ ] White-box variant (optional): targets = the largest positive `coef_` tokens
 - [ ] ROC and PR curves for all three models, clean versus attacked (Fig 3)
 - [ ] Paper: LR model, A3
 
-### P3: Linear SVM (+ A1, demo)
+### P3: Linear SVM (+ A1, final UI)
 - [ ] Full compendium Section 7 for SVM (AUC from `decision_function`, no `predict_proba`)
 - [ ] Top-5 features from `coef_`. Explain margin and support vectors in the discussion
 - [ ] Report the SVM CV table from `results/decision_q2_cv.csv`
-- [ ] `attacks.obfuscate` (A1): leet map, separators, Cyrillic homoglyph, `random.Random(seed)`.
-      Separators still work if Q1 is "by space"; keep all three tricks and report each one's effect
-- [ ] Streamlit demo `demo/app.py`: text box, model choice, score, attack buttons, defense toggle
-- [ ] 2 to 3 minute demo recording `demo/demo.mp4`
+- [x] `attacks.obfuscate` (A1): implemented 4 Dec. **P3 must review it, own it and be able to explain
+      every line** (`attackSpec.md`). Still to do: measure each trick separately (`trick=` argument)
+- [ ] **Final UI, built on Day 6 (decided 4 Dec: not before).** A simple app that shows everything:
+      type a message, see each model's score, apply each attack, switch the defenses on, and browse
+      the result tables and figures from `results/`. Streamlit is the default choice
+- [ ] 2 to 3 minute recording of the UI `demo/demo.mp4`
 - [ ] Paper: SVM model, A1
 
 ### P4: Defenses
 - [ ] `defenses.make_normalizer(vocab)`: picklable class. NFKC, homoglyph map, collapse
       separators, reverse leet only into known words, squeeze repeats
 - [ ] Fix the vocabulary passed in `run_grid.py` (use the fitted training vocabulary)
-- [ ] D2: augment with A1, A2 **and A3** (A3 needs a model trained on clean train first)
+- [x] D2: augments with A1, A2 and A3 (A3 copies made against a clean-train model). Done 4 Dec
+- [ ] Explain NB's clean cost under D2 (accuracy 0.986 → 0.970, see `notes.md` Section 6)
 - [ ] Leave-one-attack-out: train on two attacks, test on the third
 - [ ] Clean-cost check (must be under 2 accuracy points)
 - [ ] Paper: Defenses, the defense trade-offs part of the Discussion
@@ -173,9 +182,8 @@ text before the vectorizer. Attacked training data comes only from training spam
 - [ ] Day 1: extend `metrics.py` (macro/weighted F1, Kappa, ROC-AUC per class, timing) plus
       `compendium_report(...)` that returns the template's tables. Add strip-by-space and the Q2
       hyperparameters to the base pipeline. Pin `requirements.txt`
-- [ ] Write the attack specification (threat model, allowed edits, strengths) and review the
-      A1/A2/A3 PRs
-- [ ] Freeze `src/config.py` on Day 3
+- [x] Attack specification: `attackSpec.md` (threat model, contract, checkpoint result)
+- [x] `src/config.py` strengths frozen (pre-registered middle settings)
 - [ ] Grid: seed 42 (60 cells), then seeds 42, 1, 2, 3, 4. Write `results/summary_ci.csv`
       and `results/mcnemar.csv`
 - [ ] Plots: damage vs strength, before/after bars, confusion matrices `results/cm_*.png`
@@ -199,10 +207,10 @@ Daily 15-minute standup, evening push.
 | --- | --- | --- | --- |
 | 1 | Fri 4 Dec | Everyone studies the common part of `studyGuide.md`. Decisions Q1 to Q5 made. P5 extends metrics and preprocessing. Attack owners start | `pytest` green; baselines re-run with Q1 and Q2 applied |
 | 2 | Sat 5 Dec | All three attacks implemented. Compendium Section 7 done for all 3 models (clean) | **Checkpoint:** 10 attacked samples per attack read OK, and NB recall drops at least 10 points under one attack |
-| 3 | Sun 6 Dec | Strengths frozen in `config.py`. Base grid seed 42. Damage-vs-strength plot. D2 drafted. Demo skeleton | `results/grid_seed42_base.csv`, `results/damage_vs_strength.png` |
+| 3 | Sun 6 Dec | Strengths frozen in `config.py`. Base grid seed 42. Damage-vs-strength plot. D2 drafted | `results/grid_seed42_base.csv`, `results/damage_vs_strength.png` |
 | 4 | Mon 7 Dec | D1 and D2 done. Full 60-cell grid for seed 42. Leave-one-attack-out. Everyone writes a section skeleton | `results/grid_seed42.csv` has 60 rows |
-| 5 | Tue 8 Dec | 5 seeds, CI, McNemar. Human eval. Demo finished. Notebook assembled | `summary_ci.csv`, `mcnemar.csv`, `human_eval/sheet.csv` |
-| 6 | Wed 9 Dec | Paper written from `results/`. Demo recorded. Final figures | Full draft, no `[INSERT]` left |
+| 5 | Tue 8 Dec | 5 seeds, CI, McNemar. Human eval. Notebook assembled. Save fitted models with `joblib` for the UI | `summary_ci.csv`, `mcnemar.csv`, `human_eval/sheet.csv` |
+| 6 | Wed 9 Dec | Paper written from `results/`. **Final UI built** (P3, P5 helps) and recorded. Final figures | Full draft, no `[INSERT]` left |
 | 7 | Thu 10 Dec | Fresh-clone test by a non-author. Fixes. Rehearse twice (everyone speaks). Stretch | Definition of done (below) all ticked. **Internal deadline** |
 | buffer | Fri 11 to Sun 13 Dec | Only work that slipped. Final proofread. One last rehearsal | Submission package ready by Sun 13 night |
 | submit | Mon 14 Dec | Submit | — |
@@ -216,7 +224,7 @@ The buffer is there for surprises, not for starting late. To make sure we don't 
    after that improves a submission that already exists.
 2. **Tiered scope.** If we fall behind, cut from the bottom of this list, never the top:
    - Tier 1 (must have): compendium tables for 3 models, 3 attacks, D1, seed 42 grid, paper, notebook
-   - Tier 2 (should have): D2, 5 seeds with CI, McNemar, human evaluation, demo
+   - Tier 2 (should have): D2, 5 seeds with CI, McNemar, human evaluation, final UI
    - Tier 3 (nice to have): leave-one-attack-out, white-box A3, hand-crafted features, SpamAssassin
 3. **Gates are checked every night by P5** and recorded in `progress.md`. A missed gate is
    discussed at the next standup, and the person gets a pair partner that same day. Nobody
@@ -236,5 +244,5 @@ The buffer is there for surprises, not for starting late. To make sure we don't 
 - [ ] Duplicate-leakage check reported
 - [ ] Every number in the paper comes from a file in `results/`
 - [ ] A non-author runs the notebook from a fresh clone and gets the same tables
-- [ ] Live demo works, and a recording exists as backup
+- [ ] The final UI works live, and a recording exists as backup
 - [ ] Every member can explain every part of the project in one minute (`studyGuide.md`)

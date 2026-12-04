@@ -20,7 +20,7 @@ have studied enough. The team split and its reasoning are in
 | --- | --- | --- |
 | P1 | Multinomial Naive Bayes, the compendium baseline | A2 good-word insertion, EDA, majority baseline, duplicate check |
 | P2 | Logistic Regression | A3 synonym swap, ROC/PR curves |
-| P3 | Linear SVM | A1 obfuscation, Streamlit demo |
+| P3 | Linear SVM | A1 obfuscation, final UI (Day 6) |
 | P4 | Defense techniques | D1 normalization, D2 adversarial training, leave-one-attack-out |
 | P5 | Lead: architecture, attack design, final evaluation, main presenter | metrics, grid, statistics, notebook, paper merge |
 
@@ -144,7 +144,7 @@ word with zero count in spam when alpha is 0? How does our NB compare with the m
 model (hint: the synonym is not in the vocabulary, or has a smaller weight)? Black-box vs
 white-box: which is stronger, and why?
 
-### P3: Linear SVM (+ A1, demo)
+### P3: Linear SVM (+ A1, final UI)
 **Theory**
 - Maximum margin, hinge loss, support vectors, C as the trade-off between margin and errors.
 - `LinearSVC` vs `SVC(kernel="linear")`: same idea, different solver.
@@ -159,7 +159,7 @@ white-box: which is stronger, and why?
   why deleting punctuation (instead of replacing it with a space) would undo it.
 - Seeded randomness with `random.Random(seed)`.
 
-**The demo**
+**The final UI (Day 6)**
 - Streamlit basics: `st.text_area`, `st.selectbox`, `st.button`, `st.toggle`, `st.cache_resource`.
 - Loading saved pipelines with `joblib` (why the normalizer must be picklable).
 

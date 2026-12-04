@@ -98,7 +98,10 @@ Decisions are numbered Q1 to Q6 so they never clash with the defenses D1 and D2.
 | Q3 | Hand-crafted features (caps, `!`, URLs), the brief's Challenge | **open** | Not in the main grid. Discuss in Challenges. Optional stretch: test whether they resist A1/A2 |
 | Q4 | Team split | **decided (4 Dec)** | Keep the 5 headings and give one attack to each model owner (`implementationPlan.md` Section 2) |
 | Q5 | Notebook name | **open** | `notebooks/Project_21_<Surname>.ipynb` as the brief asks |
-| Q6 | Main-table attack strengths | frozen on Day 3 | Currently A1 = 0.6, A2 = 10, A3 = 2 (`src/config.py`) |
+| Q6 | Main-table attack strengths | **frozen (4 Dec)** | A1 = 0.6, A2 = 10, A3 = 2: the pre-registered middle settings, not picked from results |
+| Q7 | A1 target words | **decided (4 Dec), from training data only** | `top_spam_words`: frequent alphabetic spam words (`attackSpec.md` A1) |
+| Q8 | A3 targets | **decided (4 Dec)** | Any word; the black-box attacker finds important words by querying |
+| Q9 | When to build the UI | **decided (4 Dec)** | Day 6, a simple app that shows everything. Not before |
 | — | Seeds 42, 1, 2, 3, 4. Seed 42 is primary | decided | — |
 | — | Attacks modify test spam only; augmentation uses training spam only | decided | — |
 
@@ -125,19 +128,43 @@ When a decision is made, change its status to **decided (date, who)**.
 
 ## 6. Known issues in the code
 
-- `src/run_grid.py:637`: D1 receives only top spam + ham tokens (about 210 words) as "vocab". It
+- `src/run_grid.py`: D1 receives only top spam + ham tokens (about 210 words) as "vocab". It
   should receive the full training vocabulary. (P4)
-- `src/run_grid.py:640`: D2 augments with A1 and A2 only. A3 is missing. (P4)
 - `scripts/decisions_q1_q2.py` reproduces the Q1/Q2 evidence (about 1 minute).
 - The `combined` attack is A1, then A3, then A2. After A1 obfuscates target words, A3 may find
   fewer targets. This is expected; mention it.
+
+## 6b. Findings so far (seed 42, for the Discussion)
+
+Every number below comes from `results/`. These are seed-42 numbers; the 5-seed CIs come on Day 5.
+
+1. **A2 good-word insertion is by far the strongest single attack**, and NB is hit hardest
+   (recall 0.933 → 0.443 at k = 10, 0.027 at k = 20). This matches Lowd & Meek (2005): NB adds up
+   per-word evidence, so enough ham words outweigh the spam words.
+2. **A1 obfuscation barely hurts NB** (0.933 → 0.879 even when every target word is changed),
+   but hurts LR (→ 0.711) and SVM (→ 0.624) much more. Open question for P1/P3: why? Hint: NB
+   ignores unknown words and still sees numbers, prices and codes; TF-IDF models are
+   length-normalized and lean harder on a few strong words.
+3. **A3 synonym swap hurts SVM most** (0.899 → 0.604 at 3 swaps). About 190 queries per message.
+   Some swaps break the meaning (`Expires` → `Die`); the human evaluation must measure it.
+4. **The combined attack is devastating:** recall 0.04 to 0.11 for every model.
+5. **D2 adversarial training recovers most of it:** combined-attack recall 0.78 to 0.80. But:
+   - **D2 has seen these exact attacks** (same word pool, same strengths). The
+     leave-one-attack-out test (P4, Day 4) is the honest check of generalization.
+   - **A3 recovers least** (NB 0.812 → 0.832), because at test time A3 attacks the defended model
+     itself (adaptive), while the training copies were made against the undefended model.
+   - **NB pays a clean cost:** accuracy 0.986 → 0.970 (−1.6 points, inside the 2-point budget).
+     Training on spam padded with ham words teaches NB that those words also appear in spam, so
+     more real ham gets flagged. LR and SVM pay nothing (−0.1 to +0.2 points).
 
 ## 7. Commands
 
 ```bash
 source .venv/bin/activate
-pytest -q                          # 14 tests
+pytest -q                          # 19 tests
 python scripts/baseline.py         # split check + clean baselines
 python scripts/compendium.py       # professor's Section 7 tables for all 3 models
+python scripts/attack_checkpoint.py   # Day 2 gate + 10 readable samples per attack
+python scripts/damage_vs_strength.py  # figure + CSV
 python -m src.run_grid --seed 42   # fills whatever grid cells are implemented
 ```
