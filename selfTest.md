@@ -21,12 +21,14 @@ python -c "import nltk; nltk.download('wordnet')"
 
 | Command | You should see |
 | --- | --- |
-| `pytest -q` | `19 passed` |
+| `pytest -q` | `24 passed` |
 | `python scripts/baseline.py` | `train 4459 / test 1115`, NB accuracy 0.9857, LR 0.9785, SVM 0.9848 |
 | `python scripts/compendium.py` | NB confusion matrix: 960 / 6 / 10 / 139; majority baseline kappa 0 |
 | `python scripts/attack_checkpoint.py` | `GATE: ... -> PASS`, NB recall under A2 = 0.443 |
 | `python scripts/damage_vs_strength.py` | `results/damage_vs_strength.png` (open it and look) |
-| `python -m src.run_grid --seed 42` | `wrote ... (30 cells)`. The other 30 cells wait for defense D1 |
+| `python -m src.run_grid --seed 42` | `wrote ... (60 cells)` |
+| `python scripts/build_notebook.py --execute` | `executed OK` after about 6 minutes |
+| `streamlit run demo/app.py` | the UI opens; attack the first example with "Combined": NB says HAM without a defense, SPAM with D1 + D2 |
 
 Different numbers mean a different environment: check `pip install -r requirements.txt` ran
 inside `.venv`. If the problem stays, post the output in the group chat.
@@ -111,13 +113,20 @@ seed offset (`AUGMENT_SEED_OFFSET`) makes sure the training copies and the test 
 the same random choices, so the defense cannot just memorize them.
 </details>
 
-**Q9.** D2 brings combined-attack recall from about 0.05 back to about 0.79. Name two reasons
-not to celebrate yet.
+**Q9.** D1+D2 brings combined-attack recall from about 0.05 back to about 0.83. Name two reasons
+not to celebrate too much.
 <details><summary>Answer</summary>
-(1) D2 was trained on the same attacks at the same strengths it is tested on. Only the
-leave-one-attack-out test shows whether it generalizes. (2) It is one seed; the 5-seed confidence
-intervals and McNemar test (Day 5) show whether the gain is real. Also: NB loses 1.6 points of
-clean accuracy.
+(1) D2 was trained on the same attacks at the same strengths it is tested on. The
+leave-one-attack-out test shows it does **not** generalize: trained without A2, it does not help
+against A2 at all (and makes LR worse). (2) NB pays a significant clean cost of about 1.5 accuracy
+points (McNemar, Holm p = 0.025), inside our 2-point budget but real. The gain itself is not luck:
+significant in 5 of 5 seeds for every model.
+</details>
+
+**Q9b.** Why does D1 normalization help against A1 but not at all against A2 and A3?
+<details><summary>Answer</summary>
+D1 maps character tricks back to known words (Cyrillic → Latin, `f.r.e.e` → `free`, `cl4im` →
+`claim`). A2 and A3 use real, correctly spelled words, so there is nothing to undo.
 </details>
 
 **Q10.** What does McNemar compare, and why not a plain t-test on accuracy?

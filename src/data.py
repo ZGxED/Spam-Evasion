@@ -24,10 +24,18 @@ def load_raw(path=DATA_PATH):
     return texts, np.array(labels)
 
 
-def load_sms(seed=42):
+def load_sms(seed=42, dedup=False):
     """-> X_train, X_test, y_train, y_test (lists of str / numpy arrays, stratified 80/20).
-    Seed 42 must give 4,459 train / 1,115 test."""
+    Seed 42 must give 4,459 train / 1,115 test. dedup=True drops exact duplicate messages
+    (first occurrence kept) before splitting: the leakage sensitivity check."""
     texts, y = load_raw()
+    if dedup:
+        seen, keep = set(), []
+        for i, t in enumerate(texts):
+            if t not in seen:
+                seen.add(t)
+                keep.append(i)
+        texts, y = [texts[i] for i in keep], y[keep]
     X_train, X_test, y_train, y_test = train_test_split(
         texts, y, test_size=TEST_SIZE, stratify=y, random_state=seed
     )

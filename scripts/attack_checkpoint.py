@@ -6,6 +6,7 @@
    A3 against Naive Bayes) -> results/attack_samples_seed42.csv. Read them: same message? still spam?
 2. Spam recall of every base model, clean vs each attack -> results/attack_checkpoint_seed42.csv.
    Gate: Naive Bayes recall must drop by at least 10 points under at least one attack.
+3. A3 cost (model queries and swaps per message) -> results/a3_queries_seed42.csv
 """
 import random
 import sys
@@ -28,7 +29,7 @@ spam_t, ham_t = top_spam_words(X_tr, y_tr), top_ham_tokens(X_tr, y_tr)  # A1 tar
 OUT = ROOT / "results"
 
 # ---- 2. damage per model --------------------------------------------------
-rows, nb = [], None
+rows, nb, q_rows = [], None, []
 for name in MODEL_NAMES:
     model = make_model(name, seed=seed).fit(X_tr, y_tr)
     nb = model if name == "nb" else nb
@@ -44,6 +45,9 @@ for name in MODEL_NAMES:
                      "asr": attack_success_rate(y_te, pred_clean, pred)})
     print(f"{name}: A3 used {stats['queries'] / stats['messages']:.0f} queries and "
           f"{stats['swaps'] / stats['messages']:.2f} swaps per message")
+    q_rows.append({"model": name, "queries_per_message": stats["queries"] / stats["messages"],
+                   "swaps_per_message": stats["swaps"] / stats["messages"]})
+pd.DataFrame(q_rows).to_csv(OUT / f"a3_queries_seed{seed}.csv", index=False)
 damage = pd.DataFrame(rows)
 damage.to_csv(OUT / f"attack_checkpoint_seed{seed}.csv", index=False)
 print("\nspam recall (rows: model, columns: condition)")

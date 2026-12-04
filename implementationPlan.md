@@ -10,11 +10,12 @@ decisions), [studyGuide.md](studyGuide.md) (what everyone studies).
 
 ---
 
-> **Status, 4 Dec evening:** Days 1 to 3 of the code are done ahead of schedule (attacks, checkpoint,
-> frozen strengths, damage-vs-strength figure, D2, 30 of 60 grid cells). The attack code was
-> written ahead of its owners: **P1, P2 and P3 must each review and fully own their attack**
-> before Day 4, because the professor requires everyone to take part in the technical work and
-> anyone can be asked about any line. See `selfTest.md`.
+> **Status, 4 Dec night: all code, experiments, figures, the notebook, the UI and the paper draft
+> are done** (branch `finish-all`). What is left can only be done by people: owning and explaining
+> the work, the human ratings, names in the paper, the Overleaf compile, the demo recording and the
+> rehearsal. The list with owners and dates is at the top of `progress.md`. Every owner must review
+> and fully own their part, because the professor requires everyone to take part in the technical
+> work (see `selfTest.md`). The task lists in Section 3 below are kept as the record of who owns what.
 
 ## 1. Does our project fit the professor's brief?
 
@@ -237,12 +238,12 @@ The buffer is there for surprises, not for starting late. To make sure we don't 
 
 ## 5. Definition of done
 
-- [ ] Every `[INSERT]` in the professor's template is filled for NB, and the same tables exist for LR and SVM
-- [ ] All three attacks, both defenses and all three models appear in the final table
-- [ ] 5 seeds with 95% CI. At least one McNemar test reported
-- [ ] Human meaning check done and reported
-- [ ] Duplicate-leakage check reported
-- [ ] Every number in the paper comes from a file in `results/`
-- [ ] A non-author runs the notebook from a fresh clone and gets the same tables
-- [ ] The final UI works live, and a recording exists as backup
-- [ ] Every member can explain every part of the project in one minute (`studyGuide.md`)
+- [x] Every `[INSERT]` in the professor's template is filled for NB, and the same tables exist for LR and SVM
+- [x] All three attacks, both defenses and all three models appear in the final table
+- [x] 5 seeds with 95% CI. McNemar tests reported (Holm-corrected)
+- [ ] Human meaning check done and reported (sheet ready; **people must rate it**)
+- [x] Duplicate-leakage check reported
+- [x] Every number in the paper comes from a file in `results/` (`scripts/paper_numbers.py`)
+- [ ] A non-author runs the notebook from a fresh clone and gets the same tables (the notebook runs top to bottom; the person test is still to do)
+- [x] The final UI works live · [ ] a recording exists as backup
+- [ ] Every member can explain every part of the project in one minute (`selfTest.md`)

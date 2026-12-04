@@ -147,3 +147,26 @@ def test_a1_targets_are_frequent_spam_words():
     w = top_spam_words(X_tr, y_tr)
     assert 40 <= len(w) <= 60 and all(x.isalpha() and len(x) >= 3 for x in w)
     assert {"claim", "prize"} <= set(w)
+
+
+# --- defense D1 (Day 4) -----------------------------------------------------
+def test_normalizer_undoes_each_a1_trick_and_keeps_sms_tokens():
+    import pickle
+    from src.defenses import make_normalizer
+    n = make_normalizer({"free", "claim", "prize", "cash", "150p", "2nite", "win"})
+    assert n("Cl4im your FRЕE рrize").lower() == "claim your free prize"  # leet + Cyrillic
+    assert n("win f.r.e.e c4sh") == "win free cash"
+    assert n("freeee") == "free"
+    assert n("150p 2nite u r a") == "150p 2nite u r a"  # known tokens and non-words untouched
+    assert pickle.loads(pickle.dumps(n))("fr33") == "free"
+
+
+def test_normalizer_inverts_every_attack_homoglyph():
+    from src.attacks import HOMOGLYPHS
+    from src.defenses import HOMOGLYPH_MAP
+    assert all(cyr.translate(HOMOGLYPH_MAP) == lat for lat, cyr in HOMOGLYPHS.items())
+
+
+def test_dedup_split_has_no_overlap():
+    X_tr, X_te, _, _ = load_sms(42, dedup=True)
+    assert not set(X_tr) & set(X_te) and len(X_tr) + len(X_te) == 5171

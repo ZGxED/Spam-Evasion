@@ -1,0 +1,15 @@
+\begin{tabular}{lllr}
+\toprule
+Model & Setting & CV spam F1 & CV recall \\
+\midrule
+NB & alpha=1.0 & 0.932 $\pm$ 0.006 & 0.923 \\
+NB & alpha=0.5 & 0.930 $\pm$ 0.005 & 0.923 \\
+NB & alpha=0.1 & 0.927 $\pm$ 0.006 & 0.920 \\
+LR & C=100, class\_weight=balanced & 0.943 $\pm$ 0.012 & 0.925 \\
+LR & C=10, class\_weight=balanced & 0.939 $\pm$ 0.014 & 0.923 \\
+LR & C=100, class\_weight=none & 0.931 $\pm$ 0.013 & 0.895 \\
+SVM & C=10, class\_weight=none & 0.941 $\pm$ 0.012 & 0.913 \\
+SVM & C=1, class\_weight=none & 0.941 $\pm$ 0.006 & 0.901 \\
+SVM & C=10, class\_weight=balanced & 0.938 $\pm$ 0.013 & 0.916 \\
+\bottomrule
+\end{tabular}

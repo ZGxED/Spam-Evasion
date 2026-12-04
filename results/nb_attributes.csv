@@ -1,0 +1,2 @@
+class_prior_ham,class_prior_spam,feature_log_prob_shape,alpha
+0.8658892128279881,0.1341107871720116,"(2, 3348)",0.1

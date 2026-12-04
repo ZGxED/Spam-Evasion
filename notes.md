@@ -95,9 +95,9 @@ Decisions are numbered Q1 to Q6 so they never clash with the defenses D1 and D2.
 | --- | --- | --- | --- |
 | Q1 | Strip-punctuation in the base pipeline (the brief requires it) | **decided (4 Dec, lead)**, in `src/models.py` | Yes, **by space**: add an explicit step that replaces punctuation with a space. Same numbers as now, complies with the brief, and keeps the base model honest. Evidence in Section 3 |
 | Q2 | Hyperparameters and `class_weight` | **decided (4 Dec, lead)**, in `src/config.py` | See Section 3.1. NB: keep alpha 0.1. LR: **C=10, class_weight="balanced"**. SVM: keep C=1, no weighting |
-| Q3 | Hand-crafted features (caps, `!`, URLs), the brief's Challenge | **open** | Not in the main grid. Discuss in Challenges. Optional stretch: test whether they resist A1/A2 |
+| Q3 | Hand-crafted features (caps, `!`, URLs), the brief's Challenge | **decided (4 Dec)**: not in the main grid; discussed in the paper (Background, Discussion (e)) | Not in the main grid. Discuss in Challenges. Optional stretch: test whether they resist A1/A2 |
 | Q4 | Team split | **decided (4 Dec)** | Keep the 5 headings and give one attack to each model owner (`implementationPlan.md` Section 2) |
-| Q5 | Notebook name | **open** | `notebooks/Project_21_<Surname>.ipynb` as the brief asks |
+| Q5 | Notebook name | **open** | Currently `notebooks/Project_21_SpamEvasion.ipynb`; rename to `Project_21_<Surname>.ipynb` (also in `scripts/build_notebook.py`) |
 | Q6 | Main-table attack strengths | **frozen (4 Dec)** | A1 = 0.6, A2 = 10, A3 = 2: the pre-registered middle settings, not picked from results |
 | Q7 | A1 target words | **decided (4 Dec), from training data only** | `top_spam_words`: frequent alphabetic spam words (`attackSpec.md` A1) |
 | Q8 | A3 targets | **decided (4 Dec)** | Any word; the black-box attacker finds important words by querying |
@@ -126,45 +126,64 @@ When a decision is made, change its status to **decided (date, who)**.
 - `make_normalizer` returns a picklable class with `__call__`, not a closure.
 - Blocked for more than an hour? Say so in the group chat right away.
 
-## 6. Known issues in the code
+## 6. Known issues and gotchas
 
-- `src/run_grid.py`: D1 receives only top spam + ham tokens (about 210 words) as "vocab". It
-  should receive the full training vocabulary. (P4)
-- `scripts/decisions_q1_q2.py` reproduces the Q1/Q2 evidence (about 1 minute).
+- The professor's loading line `pd.read_csv(..., sep='\t')` reads **5,572** rows, not 5,574: quote
+  characters merge lines. Use `quoting=csv.QUOTE_NONE` (our `load_raw` parses by hand and is correct).
 - The `combined` attack is A1, then A3, then A2. After A1 obfuscates target words, A3 may find
-  fewer targets. This is expected; mention it.
+  fewer words to swap. This is expected; mention it.
+- `scripts/decisions_q1_q2.py` reproduces the Q1/Q2 evidence (about 1 minute). Its committed CSVs
+  were produced before Q1/Q2 were applied to the pipeline (historical record).
+- Do not name a script after a standard-library module (we had `statistics.py`; it broke seaborn).
+- D1's homoglyph map covers the attack's map plus common extras. A real attacker could use other
+  Unicode look-alikes; that is an adaptive attack, out of scope (state it in Limitations).
 
-## 6b. Findings so far (seed 42, for the Discussion)
+## 6b. Findings (for the Discussion; 5-seed means unless marked seed 42)
 
-Every number below comes from `results/`. These are seed-42 numbers; the 5-seed CIs come on Day 5.
+Every number comes from `results/`; the paper takes them from `paper/generated/numbers.tex`.
 
-1. **A2 good-word insertion is by far the strongest single attack**, and NB is hit hardest
-   (recall 0.933 → 0.443 at k = 10, 0.027 at k = 20). This matches Lowd & Meek (2005): NB adds up
-   per-word evidence, so enough ham words outweigh the spam words.
-2. **A1 obfuscation barely hurts NB** (0.933 → 0.879 even when every target word is changed),
-   but hurts LR (→ 0.711) and SVM (→ 0.624) much more. Open question for P1/P3: why? Hint: NB
-   ignores unknown words and still sees numbers, prices and codes; TF-IDF models are
-   length-normalized and lean harder on a few strong words.
-3. **A3 synonym swap hurts SVM most** (0.899 → 0.604 at 3 swaps). About 190 queries per message.
-   Some swaps break the meaning (`Expires` → `Die`); the human evaluation must measure it.
-4. **The combined attack is devastating:** recall 0.04 to 0.11 for every model.
-5. **D2 adversarial training recovers most of it:** combined-attack recall 0.78 to 0.80. But:
-   - **D2 has seen these exact attacks** (same word pool, same strengths). The
-     leave-one-attack-out test (P4, Day 4) is the honest check of generalization.
-   - **A3 recovers least** (NB 0.812 → 0.832), because at test time A3 attacks the defended model
-     itself (adaptive), while the training copies were made against the undefended model.
-   - **NB pays a clean cost:** accuracy 0.986 → 0.970 (−1.6 points, inside the 2-point budget).
-     Training on spam padded with ham words teaches NB that those words also appear in spam, so
-     more real ham gets flagged. LR and SVM pay nothing (−0.1 to +0.2 points).
+1. **The combined attack is devastating:** spam recall 0.090 (NB), 0.042 (LR), 0.030 (SVM);
+   attack success rate 90–97%. Under it, NB's ROC-AUC drops to 0.305 (seed 42): attacked spam looks
+   *more* legitimate than real ham.
+2. **A2 good-word insertion is the strongest single attack**, worst on NB (0.929 → 0.379). It matches
+   Lowd & Meek (2005): NB sums per-word evidence.
+3. **A1 obfuscation barely hurts NB** (0.914) but hurts LR (0.867) and SVM (0.812) more. At full
+   strength (seed 42): NB 0.879, LR 0.711, SVM 0.624. NB ignores unknown words and still sees
+   numbers, codes and other spam words; TF-IDF models are length-normalized and lean on a few words.
+4. **A3 synonym swap hurts SVM most** (0.705). It costs about 188 queries per message, and some swaps
+   break meaning (`Expires` → `Die`, `have won` → `hold advance`).
+5. **D1 normalization undoes A1** (recall under A1 back within half a point of clean) at zero clean
+   cost. Per trick (seed 42): leet and homoglyphs fully undone, separators mostly. D1 does nothing
+   against A2/A3 (real words).
+6. **D2 adversarial training** fixes A2 and most of the combined attack. **D1+D2 is best** under the
+   combined attack: 0.809 / 0.838 / 0.835. McNemar: all 9 model-defense pairs significant in 5/5
+   seeds under the combined attack; no pair ever goes the wrong way.
+7. **Leave-one-attack-out (honest caveat):** D2 trained without A2 does not help against A2
+   (NB 0.443 → 0.456, SVM 0.523 → 0.557) and makes LR *worse* (0.611 → 0.450). Adversarial training
+   protects against the attacks it has seen.
+8. **A3 recovers least under D2**, because at test time A3 re-attacks the defended model (adaptive),
+   while the training copies were made against the undefended model.
+9. **Clean cost:** LR and SVM none (even slightly positive). NB with D2 or D1+D2: −1.47 ± 0.41
+   points. Inside the 2-point budget, but significant (McNemar on clean data b=23 vs c=5, Holm
+   p=0.025): spam copies padded with ham words teach NB that those words also occur in spam.
+10. **Duplicates:** removing them (seed 42) lowers clean recall by 2–4 points; every conclusion holds.
 
 ## 7. Commands
 
 ```bash
 source .venv/bin/activate
-pytest -q                          # 19 tests
-python scripts/baseline.py         # split check + clean baselines
-python scripts/compendium.py       # professor's Section 7 tables for all 3 models
-python scripts/attack_checkpoint.py   # Day 2 gate + 10 readable samples per attack
-python scripts/damage_vs_strength.py  # figure + CSV
-python -m src.run_grid --seed 42   # fills whatever grid cells are implemented
+pytest -q                               # 24 tests (incl. the UI smoke test)
+python scripts/baseline.py              # split check + clean baselines
+python scripts/compendium.py            # professor's Section 7 tables, EDA, top features
+python scripts/attack_checkpoint.py     # attack gate, 10 samples per attack, A3 cost
+python scripts/damage_vs_strength.py    # figure + CSV
+python -m src.run_grid --all            # 60 cells x 5 seeds (about 3 minutes)
+python -m src.run_grid --seed 42 --dedup
+python scripts/stats_ci.py              # CIs, clean cost, McNemar + Holm
+python scripts/extra_experiments.py     # leave-one-attack-out, A1 per trick
+python scripts/figures.py               # all paper figures
+python scripts/human_eval.py summary    # after the team has rated human_eval/sheet.csv
+python scripts/paper_numbers.py         # paper/generated/ + paper/figures/
+python scripts/build_notebook.py --execute   # rebuild and run the notebook (about 6 minutes)
+streamlit run demo/app.py               # the final UI
 ```
