@@ -20,8 +20,9 @@ text classifiers, and how much can cheap defenses recover?*
 - Vocabulary after CountVectorizer(stop_words='english', min_df=2, max_df=0.95): **3,349 tokens**.
 - A majority-class model scores about 86.6% accuracy with zero spam recall. Every accuracy must be
   read against that number.
-- Clean spam recall: NB 0.933, LR 0.839, SVM 0.899. Accuracy hides this: LR is 97.8% accurate and
-  still misses 16% of spam.
+- Clean spam recall: NB 0.933, LR 0.926, SVM 0.899 (`results/compendium_*`). Before Q2, LR had
+  97.8% accuracy and still missed 16% of spam (recall 0.839): accuracy hides recall.
+- Cohen's kappa: NB 0.937, LR 0.908, SVM 0.932; majority baseline 0.
 - **Duplicates:** 5,574 rows but only 5,171 unique (403 duplicates). **135 test messages (33 spam)
   appear verbatim in train.** Clean accuracy is optimistic. Report it and run the de-duplicated check.
 - Top spam tokens: claim, prize, 150p, tone, 18, guaranteed, cs, 500, 1000, awarded, uk, landline.
@@ -92,8 +93,8 @@ Decisions are numbered Q1 to Q6 so they never clash with the defenses D1 and D2.
 
 | ID | Decision | Status | Recommendation |
 | --- | --- | --- | --- |
-| Q1 | Strip-punctuation in the base pipeline (the brief requires it) | **evidence ready, team OK needed** | Yes, **by space**: add an explicit step that replaces punctuation with a space. Same numbers as now, complies with the brief, and keeps the base model honest. Evidence in Section 3 |
-| Q2 | Hyperparameters and `class_weight` | **evidence ready, team OK needed** | See Section 3.1. NB: keep alpha 0.1. LR: **C=10, class_weight="balanced"**. SVM: keep C=1, no weighting |
+| Q1 | Strip-punctuation in the base pipeline (the brief requires it) | **decided (4 Dec, lead)**, in `src/models.py` | Yes, **by space**: add an explicit step that replaces punctuation with a space. Same numbers as now, complies with the brief, and keeps the base model honest. Evidence in Section 3 |
+| Q2 | Hyperparameters and `class_weight` | **decided (4 Dec, lead)**, in `src/config.py` | See Section 3.1. NB: keep alpha 0.1. LR: **C=10, class_weight="balanced"**. SVM: keep C=1, no weighting |
 | Q3 | Hand-crafted features (caps, `!`, URLs), the brief's Challenge | **open** | Not in the main grid. Discuss in Challenges. Optional stretch: test whether they resist A1/A2 |
 | Q4 | Team split | **decided (4 Dec)** | Keep the 5 headings and give one attack to each model owner (`implementationPlan.md` Section 2) |
 | Q5 | Notebook name | **open** | `notebooks/Project_21_<Surname>.ipynb` as the brief asks |
@@ -102,6 +103,16 @@ Decisions are numbered Q1 to Q6 so they never clash with the defenses D1 and D2.
 | — | Attacks modify test spam only; augmentation uses training spam only | decided | — |
 
 When a decision is made, change its status to **decided (date, who)**.
+
+### 4.1 What changed in the code with Q1/Q2 (4 Dec)
+
+- Every model now runs: optional defense normalizer -> strip punctuation (by space) -> lowercase.
+  The normalizer runs first, so it still sees `f.r.e.e`.
+- Hyperparameters moved to `src/config.py` (`NB_PARAMS`, `LR_PARAMS`, `SVM_PARAMS`). LR is now
+  `C=10, class_weight="balanced"`.
+- Effect on seed 42: NB and SVM are unchanged to 4 decimals. LR spam recall 0.839 -> 0.926,
+  precision 1.000 -> 0.914, accuracy unchanged at 0.9785. LR now trades a few false alarms
+  (13 ham flagged) for catching 13 more spam.
 
 ## 5. Rules (from DETAILED_PLAN.md, still binding)
 
@@ -118,8 +129,6 @@ When a decision is made, change its status to **decided (date, who)**.
   should receive the full training vocabulary. (P4)
 - `src/run_grid.py:640`: D2 augments with A1 and A2 only. A3 is missing. (P4)
 - `scripts/decisions_q1_q2.py` reproduces the Q1/Q2 evidence (about 1 minute).
-- `src/metrics.py` lacks macro/weighted F1, Kappa, ROC-AUC and timing, which the brief requires. (P5)
-- `requirements.txt` has no pinned versions. (P5)
 - The `combined` attack is A1, then A3, then A2. After A1 obfuscates target words, A3 may find
   fewer targets. This is expected; mention it.
 
@@ -127,7 +136,8 @@ When a decision is made, change its status to **decided (date, who)**.
 
 ```bash
 source .venv/bin/activate
-pytest -q                          # 9 tests
+pytest -q                          # 14 tests
 python scripts/baseline.py         # split check + clean baselines
+python scripts/compendium.py       # professor's Section 7 tables for all 3 models
 python -m src.run_grid --seed 42   # fills whatever grid cells are implemented
 ```

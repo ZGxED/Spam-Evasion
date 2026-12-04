@@ -9,6 +9,10 @@ Q1: does the professor's "strip punctuation" step change the clean baselines?
 Q2: class_weight / C for LR and SVM, alpha for NB, chosen by 5-fold CV on the
     TRAINING set of seed 42 only (the test set is never touched).
     -> results/decision_q2_cv.csv
+
+Historical record: the committed CSVs were produced on 4 Dec, BEFORE Q1/Q2 were applied to
+src/models.py. Since then the base pipeline strips punctuation by space, so "current" and
+"strip_space" are the same thing, and the outputs of a re-run may differ slightly.
 """
 import re
 import string

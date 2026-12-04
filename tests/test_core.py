@@ -46,3 +46,45 @@ def test_token_lists_sane():
     spam = top_spam_tokens(X_tr, y_tr, 60)
     assert any(w in spam for w in ("free", "claim", "txt", "prize"))
     assert not set(spam) & set(top_ham_tokens(X_tr, y_tr, 60))
+
+
+# --- base pipeline (Q1, Q2) and compendium metrics -------------------------
+def test_strip_punct_by_space():
+    from src.models import _Preprocessor
+    pre = _Preprocessor()
+    assert pre("Cl@im your PRIZE!") == "cl im your prize "
+    assert pre("f.r.e.e") == "f r e e"
+
+
+def test_normalizer_runs_before_punctuation_is_stripped():
+    from src.models import _Preprocessor
+
+    class Collapse:  # stand-in for defense D1: needs to see the dots
+        def __call__(self, t):
+            return t.replace("f.r.e.e", "free")
+
+    assert _Preprocessor(Collapse())("win f.r.e.e cash") == "win free cash"
+
+
+def test_model_with_preprocessor_is_picklable():
+    import pickle
+    X_tr, X_te, y_tr, _ = load_sms(42)
+    m = make_model("lr").fit(X_tr, y_tr)
+    assert (pickle.loads(pickle.dumps(m)).predict(X_te[:20]) == m.predict(X_te[:20])).all()
+
+
+def test_overall_metrics_hand_example():
+    from src.metrics import overall_metrics
+    m = overall_metrics([0, 0, 1, 1], [0, 0, 1, 1])
+    assert m["accuracy"] == m["macro_f1"] == m["weighted_f1"] == m["kappa"] == 1.0
+    assert overall_metrics([0, 0, 0, 1], [0, 0, 0, 0])["kappa"] == 0.0  # majority guess
+
+
+def test_compendium_report_shapes():
+    from src.metrics import compendium_report
+    X_tr, X_te, y_tr, y_te = load_sms(42)
+    rep = compendium_report("nb", X_tr, y_tr, X_te, y_te)
+    assert rep["confusion"].loc["Column total", "Row total"] == 1115
+    assert list(rep["per_class"]["class"]) == ["Ham", "Spam", "macro avg", "weighted avg"]
+    assert 0.9 < rep["per_class"].loc[1, "roc_auc"] <= 1.0
+    assert rep["split"]["train_samples"] == 4459

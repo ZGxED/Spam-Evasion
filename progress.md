@@ -19,13 +19,14 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked
 | 4 Dec | Professor's Project 21 brief added to the repo | `Prof. Look at the project.md` |
 | 4 Dec | Fit analysis against the brief; team split reviewed; plan, notes and study guide written | this file, `implementationPlan.md`, `notes.md`, `studyGuide.md` |
 
-Clean baseline, seed 42 (before the Q2 hyperparameter change):
+Clean baseline, seed 42 (Q1 and Q2 applied; full tables in `results/compendium_*.csv`):
 
 | Model | Accuracy | Spam precision | Spam recall | Spam F1 |
 | --- | --- | --- | --- | --- |
 | NB | 0.9857 | 0.9586 | 0.9329 | 0.9456 |
-| LR | 0.9785 | 1.0000 | 0.8389 | 0.9124 |
+| LR | 0.9785 | 0.9139 | 0.9262 | 0.9200 |
 | SVM | 0.9848 | 0.9853 | 0.8993 | 0.9404 |
+| Majority baseline | 0.8664 | — | 0 | 0 |
 
 Grid: 3 of 60 cells filled (base x clean). Everything else waits for attacks and defenses.
 
@@ -37,8 +38,8 @@ Grid: 3 of 60 cells filled (base x clean). Everything else waits for attacks and
 | Task | Status |
 | --- | --- |
 | EDA cells and class-distribution chart | ⬜ |
-| Compendium Section 7 for NB | ⬜ |
-| Majority-class baseline | ⬜ |
+| Compendium Section 7 for NB | 🟡 tables generated; figures + write-up pending |
+| Majority-class baseline | ✅ numbers in `compendium_overall.csv`; interpret in Discussion (c) |
 | Top-5 features, priors | ⬜ |
 | CV table (alpha) | 🟡 CV run, write-up pending |
 | A2 `add_good_words` | ⬜ |
@@ -48,7 +49,7 @@ Grid: 3 of 60 cells filled (base x clean). Everything else waits for attacks and
 ### P2: Logistic Regression (+ A3, curves)
 | Task | Status |
 | --- | --- |
-| Compendium Section 7 for LR | ⬜ |
+| Compendium Section 7 for LR | 🟡 tables generated; figures + write-up pending |
 | Top-5 features from `coef_` | ⬜ |
 | CV table (C, class_weight) | 🟡 CV run, write-up pending |
 | A3 `synonym_swap` | ⬜ |
@@ -58,7 +59,7 @@ Grid: 3 of 60 cells filled (base x clean). Everything else waits for attacks and
 ### P3: Linear SVM (+ A1, demo)
 | Task | Status |
 | --- | --- |
-| Compendium Section 7 for SVM | ⬜ |
+| Compendium Section 7 for SVM | 🟡 tables generated; figures + write-up pending |
 | Top-5 features from `coef_` | ⬜ |
 | CV table (C, class_weight) | 🟡 CV run, write-up pending |
 | A1 `obfuscate` | ⬜ |
@@ -79,10 +80,11 @@ Grid: 3 of 60 cells filled (base x clean). Everything else waits for attacks and
 ### P5: Lead, architecture, attack design, final evaluation
 | Task | Status |
 | --- | --- |
-| Extend `metrics.py` (macro/weighted F1, Kappa, AUC, timing) | ⬜ |
+| Extend `metrics.py` (macro/weighted F1, Kappa, AUC, timing) + `compendium_report` | ✅ |
+| `scripts/compendium.py` (Section 7 tables, all models + majority baseline) | ✅ |
 | Q1/Q2 evidence (`scripts/decisions_q1_q2.py`) | ✅ |
-| Strip-by-space + Q2 hyperparameters in the base pipeline | ⬜ waiting for team OK |
-| Pin `requirements.txt` | ⬜ |
+| Strip-by-space + Q2 hyperparameters in the base pipeline | ✅ |
+| Pin `requirements.txt` | ✅ |
 | Attack specification / threat model | ⬜ |
 | Freeze `config.py` (Day 3) | ⬜ |
 | Grid runner | 🟡 skeleton runs, 3/60 cells |
@@ -98,9 +100,9 @@ Grid: 3 of 60 cells filled (base x clean). Everything else waits for attacks and
 | # | Evidence | File | Status |
 | --- | --- | --- | --- |
 | 1 | Notebook, top to bottom | `notebooks/Project_21_<Surname>.ipynb` | ⬜ |
-| 2 | Compendium split and baselines | `results/baseline_seed42.csv` | ✅ (re-run after Q1/Q2) |
+| 2 | Compendium split and baselines | `results/baseline_seed42.csv` | ✅ |
 | 2b | Hyperparameter CV and punctuation evidence | `results/decision_q2_cv.csv`, `results/decision_q1_strip_punct.csv` | ✅ |
-| 3 | Compendium Section 7 tables, 3 models | `results/compendium_{nb,lr,svm}.csv` | ⬜ |
+| 3 | Compendium Section 7 tables, 3 models | `results/compendium_*.csv` | 🟡 tables ✅, figures ⬜ |
 | 4 | Damage table | `results/grid_seed42.csv` | 🟡 3/60 |
 | 5 | 5-seed table with 95% CI | `results/summary_ci.csv` | ⬜ |
 | 6 | McNemar p-values | `results/mcnemar.csv` | ⬜ |
@@ -119,3 +121,4 @@ Add one line per standup: what was finished, what is next, any blocker.
 
 - **4 Dec:** Professor's brief reviewed. Plan files added. Split decided (rebalanced: one attack per model owner). Deadline set: internal 10 Dec, official 14 Dec. Still open: Q1, Q2, Q3, Q5 (`notes.md`; decisions renamed from D1 to D6 to avoid clashing with defenses D1/D2).
 - **4 Dec (later):** Q1/Q2 evidence produced. Strip by space = identical results; strip by delete costs LR 3 recall points. LR with default settings misses 27% of spam in CV; C=10 balanced fixes it. Needs team OK.
+- **4 Dec (evening):** Q1/Q2 decided and applied (`p5-base-pipeline`). Metrics for the template added, `scripts/compendium.py` writes all Section 7 tables. Requirements pinned. 14 tests pass. LR recall 0.839 -> 0.926.

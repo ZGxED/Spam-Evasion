@@ -13,21 +13,29 @@ Dataset: `data/SMSSpamCollection` (tab-separated `label<TAB>text`, 5,574 rows). 
 
 ## Day 1 gate
 ```bash
-pytest -q                       # 9 tests, must pass
+pytest -q                       # 14 tests, must pass
 python scripts/baseline.py      # 4459 / 1115 split + 3 baselines -> results/baseline_seed42.csv
+python scripts/compendium.py    # professor's Section 7 tables -> results/compendium_*.csv
 python -m src.run_grid --seed 42   # fills whatever cells are implemented so far
 ```
 
 ## Who owns what
+Roles follow the team split (4 Dec): P1 Naive Bayes, P2 Logistic Regression, P3 Linear SVM,
+P4 Defenses, P5 Lead (architecture, attack design, final evaluation, presenter). Full plan:
+`implementationPlan.md`; status: `progress.md`; facts and decisions: `notes.md`; study: `studyGuide.md`.
+The role table in `DETAILED_PLAN.md` is outdated.
+
 | File | Owner | Status |
 | --- | --- | --- |
-| `src/data.py`, `src/models.py` | P1 | done |
-| `src/metrics.py` | P5 | done (tested) |
+| `src/data.py` | P1 | done |
+| `src/models.py`, `src/config.py` | P5 (one model each: P1 NB, P2 LR, P3 SVM) | done; Q1/Q2 applied |
+| `src/metrics.py`, `scripts/compendium.py` | P5 | done (tested) |
 | `src/run_grid.py` | P5 | skeleton runs; fills as attacks/defenses land |
-| `src/attacks.py`: `obfuscate`, `add_good_words` | P2 | stub (Day 2) |
-| `src/attacks.py`: `synonym_swap` | P3 | stub (Day 2) |
-| `src/defenses.py`: `make_normalizer` | P3 | stub (Day 4) |
-| `src/defenses.py`: `augment_train` | P4 | draft from the plan, refine Day 3 |
+| `src/attacks.py`: `add_good_words` (A2) | P1 | stub (Day 2) |
+| `src/attacks.py`: `synonym_swap` (A3) | P2 | stub (Day 2) |
+| `src/attacks.py`: `obfuscate` (A1) | P3 | stub (Day 2) |
+| `src/defenses.py`: `make_normalizer` (D1) | P4 | stub (Day 4) |
+| `src/defenses.py`: `augment_train` (D2) | P4 | draft from the plan, refine Day 3 |
 
 ## Rules
 - One branch per person (`p1-data`, `p2-attacks`, ...). PR into `main`, reviewed by someone else.

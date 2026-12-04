@@ -30,19 +30,19 @@ comes first**, and the attack/defense study is built on top of it.
 | 1 | Load SMS Spam Collection, 5574 x 2, 747 spam / 4827 ham | Done (`src/data.py`) | none | P1 |
 | 2 | Stratified 80/20, seed 42, 4459 / 1115 | Done, tested | none | P1 |
 | 3 | Lowercase | Done | none | — |
-| 4 | **Strip punctuation** | Implicit only: the tokenizer splits on punctuation (see 1.2) | Add an explicit strip-by-space step (decision Q1). Numbers do not change | P5 |
+| 4 | **Strip punctuation** | Done: explicit strip-by-space in every pipeline (decision Q1) | none | P5 ✅ |
 | 5 | CountVectorizer(stop_words='english', min_df=2, max_df=0.95) | Done | none | — |
 | 6 | MultinomialNB(alpha=0.1, fit_prior=True) | Done | none | P1 |
 | 7 | EDA: shape, class counts, average length, 5 samples | Missing | Notebook cells | P1 |
 | 8 | Confusion matrix heatmap (Figure 1) | Missing | One per model | P1, P2, P3 |
 | 9 | Class distribution bar chart (Figure 2) | Missing | Notebook cell | P1 |
 | 10 | ROC / PR curve (Figure 3, optional) | Missing | Do it, it is cheap | P2 (all 3 models) |
-| 11 | Per-class precision / recall / F1 / support / **ROC-AUC**, macro and weighted rows | Only spam P/R/F1 exist | Extend `src/metrics.py` | P5 writes, model owners use |
-| 12 | Accuracy, **macro F1, weighted F1, Cohen's Kappa** | Only accuracy | Extend `src/metrics.py` | P5 |
-| 13 | **Training time, inference time per sample (ms)** | Missing | Time `fit` and `predict` | P5 helper, model owners report |
+| 11 | Per-class precision / recall / F1 / support / **ROC-AUC**, macro and weighted rows | Done: `metrics.per_class_table`, `scripts/compendium.py` | Model owners interpret | P5 ✅ |
+| 12 | Accuracy, **macro F1, weighted F1, Cohen's Kappa** | Done: `metrics.overall_metrics` | none | P5 ✅ |
+| 13 | **Training time, inference time per sample (ms)** | Done: `metrics.compendium_report` | Model owners report | P5 ✅ |
 | 14 | "Best hyperparameter configuration tried" | CV on train done (`results/decision_q2_cv.csv`) | Each owner reports their model's CV table (decision Q2) | Each model owner |
 | 15 | Model-specific attributes: class priors, `feature_log_prob_`, top-5 features | Missing | NB: log-prob ratio. LR/SVM: `coef_` | Each model owner |
-| 16 | Compare with a trivial majority-class baseline | Missing | `DummyClassifier` row, about 86.6% accuracy, Kappa 0 | P1 |
+| 16 | Compare with a trivial majority-class baseline | Numbers done (`compendium_overall.csv`): 86.6% accuracy, Kappa 0 | Interpret in Discussion (c) | P1 |
 | 17 | Discussion (a) to (e), Conclusion (a) to (c) | Planned | Each owner writes theirs, P5 merges | all |
 | 18 | Notebook `Project_21_<Surname>.ipynb` | Planned as `notebooks/main.ipynb` | Name it `notebooks/Project_21_<Surname>.ipynb` | P5 |
 | 19 | IEEE manuscript, no `[INSERT]` left | Planned | `paper/` | P5 merges |
