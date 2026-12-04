@@ -4,7 +4,8 @@ Status board. Update your own rows in every PR. Plan and owners: [implementation
 
 Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked
 
-**Today:** Day 1 (Fri 4 Dec 2026). **Deadline:** to confirm (assumed Fri 11 Dec).
+**Today:** Day 1 (Fri 4 Dec 2026). **Internal deadline:** Thu 10 Dec. **Official deadline:** Mon 14 Dec.
+**Next gate:** Sat 5 Dec: a submittable compendium version (NB, every `[INSERT]` filled) and all three attacks implemented.
 
 ---
 
@@ -114,4 +115,4 @@ Grid: 3 of 60 cells filled (base x clean). Everything else waits for attacks and
 
 Add one line per standup: what was finished, what is next, any blocker.
 
-- **4 Dec:** Professor's brief reviewed. Plan files added. Waiting on decisions D1 to D4 (`notes.md`).
+- **4 Dec:** Professor's brief reviewed. Plan files added. Split decided (rebalanced: one attack per model owner). Deadline set: internal 10 Dec, official 14 Dec. Still open: D1, D2, D3, D5 (`notes.md`).

@@ -109,7 +109,7 @@ The split we agreed on:
   "Owning a model" alone is about one day of work, and the brief is a 3-hour exercise.
 - **P4 is fine** (D1 plus D2 is a full workload).
 
-**Recommendation: keep the five headings, but move one attack to each model owner.** Each
+**Decided (4 Dec): keep the five headings, and move one attack to each model owner.** Each
 attack has a natural home on one model, which gives the model owners a technical build and a
 story:
 
@@ -124,8 +124,6 @@ story:
 P5 still "owns attacks" as the designer and reviewer. The code is spread across three people, so
 Day 2 does not block on one person.
 
-If the team prefers to keep all attacks with P5, the minimum change is: move the Streamlit
-demo to P3 and the de-dup check plus EDA to P1, and accept that Day 2 depends on P5.
 
 ---
 
@@ -196,8 +194,9 @@ text before the vectorizer. Attacked training data comes only from training spam
 
 ## 4. Schedule
 
-Assumed: Day 1 = Fri 4 Dec 2026, submission on Fri 11 Dec. **Confirm the exact deadline and
-shift the dates if needed.** Daily 15-minute standup, evening push.
+**Official deadline: Mon 14 Dec 2026. Our internal deadline: Thu 10 Dec.** Everything is planned
+to finish by Day 7. Fri 11 to Sun 13 is buffer for slipped work only: nothing new is planned there.
+Daily 15-minute standup, evening push.
 
 | Day | Date | Goal | Gate (must be true at night) |
 | --- | --- | --- | --- |
@@ -207,7 +206,27 @@ shift the dates if needed.** Daily 15-minute standup, evening push.
 | 4 | Mon 7 Dec | D1 and D2 done. Full 60-cell grid for seed 42. Leave-one-attack-out. Everyone writes a section skeleton | `results/grid_seed42.csv` has 60 rows |
 | 5 | Tue 8 Dec | 5 seeds, CI, McNemar. Human eval. Demo finished. Notebook assembled | `summary_ci.csv`, `mcnemar.csv`, `human_eval/sheet.csv` |
 | 6 | Wed 9 Dec | Paper written from `results/`. Demo recorded. Final figures | Full draft, no `[INSERT]` left |
-| 7 | Thu 10 Dec | Fresh-clone test by a non-author. Fixes. Rehearse twice (everyone speaks). Stretch | Definition of done (below) all ticked |
+| 7 | Thu 10 Dec | Fresh-clone test by a non-author. Fixes. Rehearse twice (everyone speaks). Stretch | Definition of done (below) all ticked. **Internal deadline** |
+| buffer | Fri 11 to Sun 13 Dec | Only work that slipped. Final proofread. One last rehearsal | Submission package ready by Sun 13 night |
+| submit | Mon 14 Dec | Submit | — |
+
+### 4.1 Protecting the deadline
+
+The buffer is there for surprises, not for starting late. To make sure we don't rely on it:
+
+1. **A submittable version exists by Day 2 (Sat 5 Dec).** The compendium Project 21 deliverable
+   (NB, every `[INSERT]` filled) is small. Once it's done we can never hand in nothing. Everything
+   after that improves a submission that already exists.
+2. **Tiered scope.** If we fall behind, cut from the bottom of this list, never the top:
+   - Tier 1 (must have): compendium tables for 3 models, 3 attacks, D1, seed 42 grid, paper, notebook
+   - Tier 2 (should have): D2, 5 seeds with CI, McNemar, human evaluation, demo
+   - Tier 3 (nice to have): leave-one-attack-out, white-box A3, hand-crafted features, SpamAssassin
+3. **Gates are checked every night by P5** and recorded in `progress.md`. A missed gate is
+   discussed at the next standup, and the person gets a pair partner that same day. Nobody
+   "catches up alone at the end".
+4. **A task with no PR after its due day is reassigned.** It is not a punishment, it is how a
+   5-person team meets a deadline.
+5. **Small PRs, merged daily.** Work that only exists on someone's laptop does not count in `progress.md`.
 
 ---
 

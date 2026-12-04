@@ -12,6 +12,8 @@ extend it: three classifiers (NB, LR, Linear SVM), three evasion attacks, two de
 with confidence intervals and McNemar tests. The question: *how easily can a spammer fool classic
 text classifiers, and how much can cheap defenses recover?*
 
+**Deadline:** official Mon 14 Dec 2026. Internal Thu 10 Dec. Fri 11 to Sun 13 is buffer only.
+
 ## 2. Key facts (measured, seed 42)
 
 - 5,574 messages: 747 spam (13.4%), 4,827 ham. Split 4,459 / 1,115.
@@ -49,7 +51,7 @@ is why homoglyphs are so effective against bag-of-words.
 | D1 | Add strip-punctuation to the base pipeline (the brief requires it) | **open, decide Day 1** | Yes. Remove punctuation (replace with nothing) before tokenizing. Re-run baselines. Report it as a finding |
 | D2 | `class_weight="balanced"` for LR / SVM | **open, decide Day 1 from train CV only** | Choose from 5-fold CV on train. Never revisit after seeing attacks |
 | D3 | Hand-crafted features (caps, `!`, URLs), the brief's Challenge | **open** | Not in the main grid. Discuss in Challenges. Optional stretch: test whether they resist A1/A2 |
-| D4 | Team split | **open** | Keep the 5 headings and give one attack to each model owner (`implementationPlan.md` Section 2) |
+| D4 | Team split | **decided (4 Dec)** | Keep the 5 headings and give one attack to each model owner (`implementationPlan.md` Section 2) |
 | D5 | Notebook name | **open** | `notebooks/Project_21_<Surname>.ipynb` as the brief asks |
 | D6 | Main-table attack strengths | frozen on Day 3 | Currently A1 = 0.6, A2 = 10, A3 = 2 (`src/config.py`) |
 | — | Seeds 42, 1, 2, 3, 4. Seed 42 is primary | decided | — |
