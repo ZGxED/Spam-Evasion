@@ -25,6 +25,8 @@ the human ratings, names in the paper, the demo recording and the rehearsal. See
 | 8 | Fresh-clone test by someone who did not write the code (`selfTest.md` Level 1) | P4 | Wed 9 Dec | ⬜ |
 | 9 | Rehearse the 5-minute talk twice, everyone speaks; one-minute talk per person | everyone | Thu 10 Dec | ⬜ |
 
+**Slides:** 10-slide deck with speaker notes (who says what, about 5 minutes): https://claude.ai/artifact/9JmgJf2yajp7p8a1QzwM82 (private to the lead until shared). Fill `[Team names]`, `[Course, department]` and `[Date]` on the cover.
+
 ---
 
 ## Headline results (5 seeds, mean; full table `results/summary_ci.csv`)
