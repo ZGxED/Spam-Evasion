@@ -128,7 +128,7 @@ word with zero count in spam when alpha is 0? How does our NB compare with the m
 - Sigmoid, log-loss, gradient descent (concept level). L2 regularization and C.
 - Interpreting `coef_`: positive weights push toward spam. Top-5 features.
 - Why LR recall is low here (0.84): the decision threshold of 0.5 with an imbalanced dataset.
-  `class_weight="balanced"` and threshold moving.
+  `class_weight="balanced"` and threshold moving. Our CV evidence is in `notes.md` Section 3.1.
 - ROC curve vs precision-recall curve, and why PR is more informative under imbalance.
 
 **Your attack, A3 synonym swap**
@@ -155,8 +155,8 @@ white-box: which is stronger, and why?
 **Your attack, A1 obfuscation**
 - Leet speak, separators, Unicode homoglyphs (Cyrillic а е о р с х look like Latin a e o p c x).
 - Unicode basics: code points, NFKC normalization (and why NFKC does *not* map Cyrillic to Latin).
-- Our tokenization facts in `notes.md` Section 3: strip-punctuation undoes separators, so rely on
-  digit leet and homoglyphs.
+- Our tokenization facts in `notes.md` Section 3: why `f.r.e.e` vanishes from the vocabulary, and
+  why deleting punctuation (instead of replacing it with a space) would undo it.
 - Seeded randomness with `random.Random(seed)`.
 
 **The demo**

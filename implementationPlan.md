@@ -30,7 +30,7 @@ comes first**, and the attack/defense study is built on top of it.
 | 1 | Load SMS Spam Collection, 5574 x 2, 747 spam / 4827 ham | Done (`src/data.py`) | none | P1 |
 | 2 | Stratified 80/20, seed 42, 4459 / 1115 | Done, tested | none | P1 |
 | 3 | Lowercase | Done | none | — |
-| 4 | **Strip punctuation** | **Missing.** We rely on CountVectorizer's tokenizer, which is different (see 1.2) | Add a `strip_punct` step to the base pipeline, then re-run baselines | P5 |
+| 4 | **Strip punctuation** | Implicit only: the tokenizer splits on punctuation (see 1.2) | Add an explicit strip-by-space step (decision Q1). Numbers do not change | P5 |
 | 5 | CountVectorizer(stop_words='english', min_df=2, max_df=0.95) | Done | none | — |
 | 6 | MultinomialNB(alpha=0.1, fit_prior=True) | Done | none | P1 |
 | 7 | EDA: shape, class counts, average length, 5 samples | Missing | Notebook cells | P1 |
@@ -40,36 +40,33 @@ comes first**, and the attack/defense study is built on top of it.
 | 11 | Per-class precision / recall / F1 / support / **ROC-AUC**, macro and weighted rows | Only spam P/R/F1 exist | Extend `src/metrics.py` | P5 writes, model owners use |
 | 12 | Accuracy, **macro F1, weighted F1, Cohen's Kappa** | Only accuracy | Extend `src/metrics.py` | P5 |
 | 13 | **Training time, inference time per sample (ms)** | Missing | Time `fit` and `predict` | P5 helper, model owners report |
-| 14 | "Best hyperparameter configuration tried" | Hyperparameters are fixed, never tuned | Small 5-fold CV on **train only**, reported as a table | Each model owner |
+| 14 | "Best hyperparameter configuration tried" | CV on train done (`results/decision_q2_cv.csv`) | Each owner reports their model's CV table (decision Q2) | Each model owner |
 | 15 | Model-specific attributes: class priors, `feature_log_prob_`, top-5 features | Missing | NB: log-prob ratio. LR/SVM: `coef_` | Each model owner |
 | 16 | Compare with a trivial majority-class baseline | Missing | `DummyClassifier` row, about 86.6% accuracy, Kappa 0 | P1 |
 | 17 | Discussion (a) to (e), Conclusion (a) to (c) | Planned | Each owner writes theirs, P5 merges | all |
 | 18 | Notebook `Project_21_<Surname>.ipynb` | Planned as `notebooks/main.ipynb` | Name it `notebooks/Project_21_<Surname>.ipynb` | P5 |
 | 19 | IEEE manuscript, no `[INSERT]` left | Planned | `paper/` | P5 merges |
-| 20 | Challenge: "hand-crafted features or pure TF-IDF?" | Not decided | Decision D3 in `notes.md`: pure bag-of-words in the main grid, discussed explicitly. Hand-crafted features are a stretch | P5 |
+| 20 | Challenge: "hand-crafted features or pure TF-IDF?" | Not decided | Decision Q3 in `notes.md`: pure bag-of-words in the main grid, discussed explicitly. Hand-crafted features are a stretch | P5 |
 
 ### 1.2 The punctuation finding (decide on Day 1)
 
-What the professor's "strip punctuation" step does to our attack outputs (measured):
+"Strip punctuation" can mean replacing punctuation with a space or deleting it. Measured on all
+5 seeds (full tables in `notes.md` Section 3):
 
-| Attacked word | Current pipeline tokens | After strip-punctuation |
-| --- | --- | --- |
-| `f.r.e.e` | *(nothing, the word disappears)* | `free` (**attack undone**) |
-| `cl@im` | `cl`, `im` | `clim` (still unknown, attack works) |
-| `fr33` | `fr33` | `fr33` (attack works) |
-| `clаim` (Cyrillic а) | `clаim` | `clаim` (attack works) |
+- **By space:** results identical to our current pipeline. Separator attacks (`f.r.e.e`) still work.
+- **By delete:** undoes separator attacks, but costs LR 3 points of clean spam recall, because it
+  glues URLs and prices into unique tokens.
 
-So the required preprocessing is already a free, partial defense against separator obfuscation.
-**Recommended decision:** make strip-punctuation part of the base pipeline (to comply with the
-brief), and report this as a finding: "the course's standard preprocessing already neutralizes
-separator tricks; leet and homoglyphs still get through." This also means A1 should use more
-digit-leet and homoglyphs and fewer separators, or it will look weak.
+**Recommended (Q1):** strip by space in the base pipeline. It complies with the brief, changes no
+numbers, and keeps the base model honest. "Delete, but only if the result is a known word" is
+exactly the collapse step of defense D1, so this becomes a nice point in the paper: the naive
+version of the defense hurts clean accuracy, the vocabulary-checked version should not.
 
 ### 1.3 Where the plan is weaker than it should be
 
-1. **LR clean spam recall is 83.9%** (SVM 89.9%, NB 93.3%), below the plan's 95% target. Decide
-   once, on train-set CV, whether LR/SVM use `class_weight="balanced"` (decision D2). Never decide
-   it after seeing attack results.
+1. **LR clean spam recall is 83.9%** (SVM 89.9%, NB 93.3%), below the plan's 95% target. Train-only
+   CV shows the fix: LR with C=10 and `class_weight="balanced"` reaches CV F1 0.939 versus 0.838
+   (decision Q2, evidence in `notes.md` 3.1). Fix it before any attack result exists.
 2. **Duplicates leak.** 403 duplicate rows; 135 test messages (33 spam) appear verbatim in
    train. This inflates clean accuracy. Run the de-duplicated check on seed 42 (moved up from
    stretch to required, owner P1).
@@ -138,7 +135,7 @@ text before the vectorizer. Attacked training data comes only from training spam
       overall metrics, timing (uses P5's `metrics.compendium_report`)
 - [ ] Majority-class `DummyClassifier` row
 - [ ] Inspect `class_log_prior_` and `feature_log_prob_`. Top-5 spam features by log-prob ratio
-- [ ] CV on train: alpha in {0.01, 0.1, 0.5, 1.0}, report table (keep 0.1 unless decided otherwise)
+- [ ] Report the alpha CV table from `results/decision_q2_cv.csv` and explain it (alpha stays 0.1)
 - [ ] `attacks.add_good_words` (A2): sample from `ham_tokens` that survive the stop-word filter
 - [ ] De-duplicated sensitivity run on seed 42
 - [ ] Paper: Dataset, Preprocessing, NB model, A2
@@ -146,7 +143,7 @@ text before the vectorizer. Attacked training data comes only from training spam
 ### P2: Logistic Regression (+ A3, curves)
 - [ ] Full compendium Section 7 for LR
 - [ ] Top-5 features from `coef_`
-- [ ] CV on train: C in {0.1, 1, 10} x class_weight in {None, balanced} (feeds decision D2)
+- [ ] Report the LR CV table from `results/decision_q2_cv.csv` and explain why balanced weights fix recall
 - [ ] `attacks.synonym_swap` (A3): WordNet synonyms, keep a swap only if `spam_score` drops, stop
       at `max_swaps`. Count queries per message
 - [ ] White-box variant (optional): targets = the largest positive `coef_` tokens
@@ -156,9 +153,9 @@ text before the vectorizer. Attacked training data comes only from training spam
 ### P3: Linear SVM (+ A1, demo)
 - [ ] Full compendium Section 7 for SVM (AUC from `decision_function`, no `predict_proba`)
 - [ ] Top-5 features from `coef_`. Explain margin and support vectors in the discussion
-- [ ] CV on train: C in {0.1, 1, 10} x class_weight
+- [ ] Report the SVM CV table from `results/decision_q2_cv.csv`
 - [ ] `attacks.obfuscate` (A1): leet map, separators, Cyrillic homoglyph, `random.Random(seed)`.
-      Given 1.2, weight digit-leet and homoglyphs over separators
+      Separators still work if Q1 is "by space"; keep all three tricks and report each one's effect
 - [ ] Streamlit demo `demo/app.py`: text box, model choice, score, attack buttons, defense toggle
 - [ ] 2 to 3 minute demo recording `demo/demo.mp4`
 - [ ] Paper: SVM model, A1
@@ -174,8 +171,8 @@ text before the vectorizer. Attacked training data comes only from training spam
 
 ### P5: Lead, architecture, attack design, final evaluation, presenter
 - [ ] Day 1: extend `metrics.py` (macro/weighted F1, Kappa, ROC-AUC per class, timing) plus
-      `compendium_report(...)` that returns the template's tables. Add strip-punctuation to the
-      base pipeline. Pin `requirements.txt`
+      `compendium_report(...)` that returns the template's tables. Add strip-by-space and the Q2
+      hyperparameters to the base pipeline. Pin `requirements.txt`
 - [ ] Write the attack specification (threat model, allowed edits, strengths) and review the
       A1/A2/A3 PRs
 - [ ] Freeze `src/config.py` on Day 3
@@ -200,7 +197,7 @@ Daily 15-minute standup, evening push.
 
 | Day | Date | Goal | Gate (must be true at night) |
 | --- | --- | --- | --- |
-| 1 | Fri 4 Dec | Everyone studies the common part of `studyGuide.md`. Decisions D1 to D4 made. P5 extends metrics and preprocessing. Attack owners start | `pytest` green; baselines re-run with strip-punctuation |
+| 1 | Fri 4 Dec | Everyone studies the common part of `studyGuide.md`. Decisions Q1 to Q5 made. P5 extends metrics and preprocessing. Attack owners start | `pytest` green; baselines re-run with Q1 and Q2 applied |
 | 2 | Sat 5 Dec | All three attacks implemented. Compendium Section 7 done for all 3 models (clean) | **Checkpoint:** 10 attacked samples per attack read OK, and NB recall drops at least 10 points under one attack |
 | 3 | Sun 6 Dec | Strengths frozen in `config.py`. Base grid seed 42. Damage-vs-strength plot. D2 drafted. Demo skeleton | `results/grid_seed42_base.csv`, `results/damage_vs_strength.png` |
 | 4 | Mon 7 Dec | D1 and D2 done. Full 60-cell grid for seed 42. Leave-one-attack-out. Everyone writes a section skeleton | `results/grid_seed42.csv` has 60 rows |

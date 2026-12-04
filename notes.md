@@ -32,28 +32,72 @@ text classifiers, and how much can cheap defenses recover?*
 
 The default CountVectorizer token pattern is `\b\w\w+\b`: tokens of 2 or more word characters.
 Punctuation splits words, and single characters are dropped. The professor's brief also requires
-**stripping punctuation**, which changes what attacks do:
+**stripping punctuation**, which can mean two things. They behave very differently:
 
-| Attacked word | Current tokens | After strip-punctuation |
-| --- | --- | --- |
-| `f.r.e.e` | none (word vanishes) | `free` (attack undone) |
-| `cl@im` | `cl`, `im` | `clim` |
-| `fr33` | `fr33` | `fr33` |
-| `clаim` (Cyrillic а) | `clаim` | `clаim` |
+| Attacked word | Current tokens | Strip by **space** (`cl@im` → `cl im`) | Strip by **delete** (`cl@im` → `clim`) |
+| --- | --- | --- | --- |
+| `f.r.e.e` | none (word vanishes) | none (word vanishes) | `free` (attack undone) |
+| `cl@im` | `cl`, `im` | `cl`, `im` | `clim` |
+| `fr33` | `fr33` | `fr33` | `fr33` |
+| `clаim` (Cyrillic а) | `clаim` | `clаim` | `clаim` |
+
+Measured on clean data, all 5 seeds (`results/decision_q1_strip_punct.csv`):
+
+| Model | Current: acc / spam recall | Strip by space | Strip by delete |
+| --- | --- | --- | --- |
+| NB | 0.9839 / 0.929 | identical | 0.9831 / 0.924 |
+| LR | 0.9718 / 0.796 | identical | 0.9683 / **0.766** |
+| SVM | 0.9848 / 0.894 | identical | 0.9849 / 0.895 |
+
+- **Strip by space gives exactly the current results.** Our pipeline already behaves this way; we
+  only need to make the step explicit.
+- **Strip by delete hurts LR by 3 recall points** and NB slightly. It glues URLs and prices into
+  unique tokens (`www.getzed.co.uk` → `wwwgetzedcouk`), destroying spam signals like `www` and `uk`.
+- Deleting punctuation *does* undo separator attacks. The normalization defense (D1) does the same
+  thing, but only when the result is a known word. That is the principled version, and it belongs
+  in the defense, not the base model.
 
 Cyrillic letters count as `\w`, so homoglyph words become new tokens the model has never seen. That
 is why homoglyphs are so effective against bag-of-words.
+
+### 3.1 Hyperparameter evidence (Q2)
+
+5-fold stratified CV on the **seed-42 training set only**; the test set was never touched
+(`results/decision_q2_cv.csv`, `scripts/decisions_q1_q2.py`). Spam-class F1 ± std over folds:
+
+| Model | Setting | CV F1 | CV recall | Note |
+| --- | --- | --- | --- | --- |
+| NB | alpha 0.1 (spec) | 0.927 ± 0.006 | 0.920 | |
+| NB | alpha 1.0 (best) | 0.932 ± 0.006 | 0.923 | within noise of 0.1, so keep the spec |
+| LR | C=1, no weighting (spec) | 0.838 ± 0.013 | **0.729** | misses 27% of spam |
+| LR | C=1, balanced | 0.927 ± 0.010 | 0.921 | |
+| LR | C=10, balanced | **0.939 ± 0.014** | 0.923 | chosen: simplest within 1 std of best |
+| LR | C=100, balanced (best) | 0.943 ± 0.013 | 0.925 | |
+| LR | C=0.1, no weighting | 0.003 | 0.002 | predicts no spam at all |
+| SVM | C=1, no weighting (spec) | 0.941 ± 0.006 | 0.901 | chosen: ties the best |
+| SVM | C=10, no weighting (best) | 0.942 ± 0.012 | 0.913 | |
+
+Rule used: pick the smallest C (strongest regularization) whose CV F1 is within one standard
+deviation of the best. Why LR needs class weights: with C=1 the 13% spam class is
+under-weighted, and the default 0.5 threshold sends borderline spam to ham. Fixing it now means
+the attacks start from a fair baseline; otherwise LR would look "robust" only because it already
+misses so much spam. These CV tables also fill the brief's "best hyperparameter configuration
+tried" row.
 
 ## 4. Decisions
 
 | ID | Decision | Status | Recommendation |
 | --- | --- | --- | --- |
-| D1 | Add strip-punctuation to the base pipeline (the brief requires it) | **open, decide Day 1** | Yes. Remove punctuation (replace with nothing) before tokenizing. Re-run baselines. Report it as a finding |
-| D2 | `class_weight="balanced"` for LR / SVM | **open, decide Day 1 from train CV only** | Choose from 5-fold CV on train. Never revisit after seeing attacks |
-| D3 | Hand-crafted features (caps, `!`, URLs), the brief's Challenge | **open** | Not in the main grid. Discuss in Challenges. Optional stretch: test whether they resist A1/A2 |
-| D4 | Team split | **decided (4 Dec)** | Keep the 5 headings and give one attack to each model owner (`implementationPlan.md` Section 2) |
-| D5 | Notebook name | **open** | `notebooks/Project_21_<Surname>.ipynb` as the brief asks |
-| D6 | Main-table attack strengths | frozen on Day 3 | Currently A1 = 0.6, A2 = 10, A3 = 2 (`src/config.py`) |
+Decisions are numbered Q1 to Q6 so they never clash with the defenses D1 and D2.
+
+| ID | Decision | Status | Recommendation |
+| --- | --- | --- | --- |
+| Q1 | Strip-punctuation in the base pipeline (the brief requires it) | **evidence ready, team OK needed** | Yes, **by space**: add an explicit step that replaces punctuation with a space. Same numbers as now, complies with the brief, and keeps the base model honest. Evidence in Section 3 |
+| Q2 | Hyperparameters and `class_weight` | **evidence ready, team OK needed** | See Section 3.1. NB: keep alpha 0.1. LR: **C=10, class_weight="balanced"**. SVM: keep C=1, no weighting |
+| Q3 | Hand-crafted features (caps, `!`, URLs), the brief's Challenge | **open** | Not in the main grid. Discuss in Challenges. Optional stretch: test whether they resist A1/A2 |
+| Q4 | Team split | **decided (4 Dec)** | Keep the 5 headings and give one attack to each model owner (`implementationPlan.md` Section 2) |
+| Q5 | Notebook name | **open** | `notebooks/Project_21_<Surname>.ipynb` as the brief asks |
+| Q6 | Main-table attack strengths | frozen on Day 3 | Currently A1 = 0.6, A2 = 10, A3 = 2 (`src/config.py`) |
 | — | Seeds 42, 1, 2, 3, 4. Seed 42 is primary | decided | — |
 | — | Attacks modify test spam only; augmentation uses training spam only | decided | — |
 
@@ -73,6 +117,7 @@ When a decision is made, change its status to **decided (date, who)**.
 - `src/run_grid.py:637`: D1 receives only top spam + ham tokens (about 210 words) as "vocab". It
   should receive the full training vocabulary. (P4)
 - `src/run_grid.py:640`: D2 augments with A1 and A2 only. A3 is missing. (P4)
+- `scripts/decisions_q1_q2.py` reproduces the Q1/Q2 evidence (about 1 minute).
 - `src/metrics.py` lacks macro/weighted F1, Kappa, ROC-AUC and timing, which the brief requires. (P5)
 - `requirements.txt` has no pinned versions. (P5)
 - The `combined` attack is A1, then A3, then A2. After A1 obfuscates target words, A3 may find
