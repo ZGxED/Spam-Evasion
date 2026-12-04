@@ -1,0 +1,4 @@
+model,train_samples,test_samples,n_features,random_seed,stratified
+nb,4459,1115,3348,42,True
+lr,4459,1115,3348,42,True
+svm,4459,1115,3348,42,True

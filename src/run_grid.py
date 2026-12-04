@@ -12,7 +12,7 @@ import pandas as pd
 
 from . import attacks, defenses
 from .config import AUGMENT_SEED_OFFSET, CONDITIONS, CONFIGS, MAIN, MODEL_NAMES, PRIMARY_SEED
-from .data import load_sms, top_ham_tokens, top_spam_tokens
+from .data import load_sms, top_ham_tokens, top_spam_tokens, top_spam_words
 from .metrics import attack_success_rate, classification_metrics
 from .models import make_model
 
@@ -23,7 +23,7 @@ def attack_fns(seed, spam_targets, ham_tokens, model):
     """condition -> callable(list[str]) -> list[str]. Attacks see only spam texts."""
     a1 = lambda t: attacks.obfuscate(t, MAIN["a1"], seed, spam_targets)
     a2 = lambda t: attacks.add_good_words(t, MAIN["a2"], seed, ham_tokens)
-    a3 = lambda t: attacks.synonym_swap(t, MAIN["a3"], model, spam_targets)
+    a3 = lambda t: attacks.synonym_swap(t, MAIN["a3"], model)  # finds its own targets (attackSpec.md)
     return {"a1": a1, "a2": a2, "a3": a3, "combined": lambda t: a2(a3(a1(t)))}
 
 
@@ -39,7 +39,8 @@ def attack_test_set(X_test, y_test, fn):
 
 def run(seed):
     X_tr, X_te, y_tr, y_te = load_sms(seed)
-    spam_t = top_spam_tokens(X_tr, y_tr)
+    spam_t = top_spam_tokens(X_tr, y_tr)   # D1 vocabulary (TODO P4: use the full training vocab)
+    spam_w = top_spam_words(X_tr, y_tr)    # A1 targets
     ham_t = top_ham_tokens(X_tr, y_tr)
     aug_seed = seed + AUGMENT_SEED_OFFSET
     rows = []
@@ -51,16 +52,19 @@ def run(seed):
                     norm = defenses.make_normalizer(set(spam_t) | set(ham_t))
                 Xfit, yfit = X_tr, y_tr
                 if cfg in ("d2", "d1d2"):
-                    # TODO(P4): add a3 (needs a model) and the leave-one-attack-out variant
-                    aug = [lambda t: attacks.obfuscate([t], MAIN["a1"], aug_seed, spam_t)[0],
-                           lambda t: attacks.add_good_words([t], MAIN["a2"], aug_seed, ham_t)[0]]
+                    # A3 copies are made against a model trained on CLEAN TRAIN data only.
+                    # TODO(P4): leave-one-attack-out variant.
+                    surrogate = make_model(name, seed=seed).fit(X_tr, y_tr)
+                    aug = [lambda t: attacks.obfuscate([t], MAIN["a1"], aug_seed, spam_w)[0],
+                           lambda t: attacks.add_good_words([t], MAIN["a2"], aug_seed, ham_t)[0],
+                           lambda t, m=surrogate: attacks.synonym_swap([t], MAIN["a3"], m)[0]]
                     Xfit, yfit = defenses.augment_train(X_tr, y_tr, aug, aug_seed)
                 model = make_model(name, normalizer=norm, seed=seed).fit(Xfit, yfit)
             except NotImplementedError as e:
                 print(f"skip {name}/{cfg}: {e}")
                 continue
             pred_clean = model.predict(X_te)
-            fns = attack_fns(seed, spam_t, ham_t, model)
+            fns = attack_fns(seed, spam_w, ham_t, model)
             for cond in CONDITIONS:
                 try:
                     if cond == "clean":

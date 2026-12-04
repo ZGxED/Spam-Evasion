@@ -1,4 +1,4 @@
-"""Defenses (P3: normalization D1. P4: adversarial training D2)."""
+"""Defenses (P4: normalization D1 and adversarial training D2)."""
 
 
 def make_normalizer(vocab):
@@ -9,7 +9,7 @@ def make_normalizer(vocab):
       3. reverse leet only if converted token is in vocab AND original is not
       4. lowercase + squeeze repeated letters
     """
-    raise NotImplementedError("D1 make_normalizer: P3, Day 4")
+    raise NotImplementedError("D1 make_normalizer: P4, Day 4")
 
 
 def augment_train(X_train, y_train, attacks, seed):
