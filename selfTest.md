@@ -21,7 +21,7 @@ python -c "import nltk; nltk.download('wordnet')"
 
 | Command | You should see |
 | --- | --- |
-| `pytest -q` | `24 passed` |
+| `pytest -q` | `23 passed` |
 | `python scripts/baseline.py` | `train 4459 / test 1115`, NB accuracy 0.9857, LR 0.9785, SVM 0.9848 |
 | `python scripts/compendium.py` | NB confusion matrix: 960 / 6 / 10 / 139; majority baseline kappa 0 |
 | `python scripts/attack_checkpoint.py` | `GATE: ... -> PASS`, NB recall under A2 = 0.443 |

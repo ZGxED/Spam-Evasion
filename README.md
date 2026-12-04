@@ -22,7 +22,7 @@ training. But adversarial training does not transfer to attacks it has not seen.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -c "import nltk; nltk.download('wordnet')"
-pytest -q                                   # 24 tests, must pass
+pytest -q                                   # 23 tests, must pass
 ```
 Dataset: `data/SMSSpamCollection` (tab-separated `label<TAB>text`, 5,574 rows). Do not edit it.
 

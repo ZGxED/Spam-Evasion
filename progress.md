@@ -76,7 +76,7 @@ The project's four claims (`DETAILED_PLAN.md` Section 1):
 
 ## Status per person (code)
 
-All code is written and tested (24 tests). Each owner must still **review, own and be able to explain** their part.
+All code is written and tested (23 tests). Each owner must still **review, own and be able to explain** their part.
 
 | Person | Part | Code | Owner review |
 | --- | --- | --- | --- |

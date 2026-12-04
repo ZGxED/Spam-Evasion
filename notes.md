@@ -172,7 +172,7 @@ Every number comes from `results/`; the paper takes them from `paper/generated/n
 
 ```bash
 source .venv/bin/activate
-pytest -q                               # 24 tests (incl. the UI smoke test)
+pytest -q                               # 23 tests (incl. the UI smoke test)
 python scripts/baseline.py              # split check + clean baselines
 python scripts/compendium.py            # professor's Section 7 tables, EDA, top features
 python scripts/attack_checkpoint.py     # attack gate, 10 samples per attack, A3 cost
