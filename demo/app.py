@@ -39,6 +39,22 @@ EXAMPLES = [
 st.set_page_config(page_title="Evasion-Proof Spam Detection", layout="wide")
 
 
+@st.cache_resource(show_spinner="Downloading WordNet (first start only)...")
+def ensure_wordnet():
+    """A3 needs WordNet. Hosted runs (Streamlit Community Cloud) start without it."""
+    import nltk
+    from nltk.corpus import wordnet as wn
+    try:
+        wn.synsets("test")
+    except LookupError:
+        nltk.download("wordnet", quiet=True)
+        wn.synsets("test")
+    return True
+
+
+ensure_wordnet()
+
+
 @st.cache_resource(show_spinner=False)
 def data():
     X_tr, X_te, y_tr, y_te = load_sms(PRIMARY_SEED)
