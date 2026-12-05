@@ -13,6 +13,7 @@ training. But adversarial training does not transfer to attacks it has not seen.
 | Plan, owners, schedule | [implementationPlan.md](implementationPlan.md) |
 | Facts, decisions (Q1–Q9), findings | [notes.md](notes.md) |
 | Threat model and attack contract | [attackSpec.md](attackSpec.md) |
+| **Run, study, test, professor Q&A (start here)** | [teamManual.md](teamManual.md) |
 | What to study / test yourself | [studyGuide.md](studyGuide.md), [selfTest.md](selfTest.md) |
 | Professor's brief | [Prof. Look at the project.md](Prof.%20Look%20at%20the%20project.md) |
 | Paper (LaTeX) | [paper/](paper/README.md) |
