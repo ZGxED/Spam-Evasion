@@ -11,7 +11,9 @@ def test_app_runs_and_attack_flips_the_verdict():
 
     at = AppTest.from_file(APP, default_timeout=240).run()
     assert not at.exception
-    assert at.metric[0].value.startswith("SPAM")          # example 1 is caught when clean
+    assert at.session_state["verdicts"][0] == "SPAM"      # example 1 is caught when clean
     at.radio(key="attack").set_value("combined").run()
     assert not at.exception
-    assert at.metric[1].value.startswith("HAM")           # base NB misses it after the attack
+    v = at.session_state["verdicts"]
+    assert v[1] == "HAM"                                  # undefended NB is fooled by the attack
+    assert v[2] == "SPAM"                                 # D1 + D2 (the default) catches it again

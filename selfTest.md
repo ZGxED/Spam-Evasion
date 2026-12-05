@@ -28,7 +28,7 @@ python -c "import nltk; nltk.download('wordnet')"
 | `python scripts/damage_vs_strength.py` | `results/damage_vs_strength.png` (open it and look) |
 | `python -m src.run_grid --seed 42` | `wrote ... (60 cells)` |
 | `python scripts/build_notebook.py --execute` | `executed OK` after about 6 minutes |
-| `streamlit run demo/app.py` | the UI opens; attack the first example with "Combined": NB says HAM without a defense, SPAM with D1 + D2 |
+| `streamlit run demo/app.py` | the UI opens; choose attack "All three": frame 2 says HAM · fooled, frame 3 (defense Both) says SPAM · caught again |
 
 Different numbers mean a different environment: check `pip install -r requirements.txt` ran
 inside `.venv`. If the problem stays, post the output in the group chat.

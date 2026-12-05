@@ -70,11 +70,14 @@ Each script writes into `results/` and prints a short summary. They are independ
 
 ### 1.5 The demo script (P3, 60 seconds)
 
-1. Before the talk: start `streamlit run demo/app.py`, open the page, click once so the models load.
-2. Sidebar: **Model = Naive Bayes, Defense = None**. Tab **Try a message**, first example. Verdict: **SPAM**.
-3. Attack: **Combined**. The diff highlights each change. Verdict: **HAM**.
-4. Sidebar: **Defense = D1 + D2**. Verdict: **SPAM** again. The table below shows all defenses at once.
-5. If anything fails, play `demo/demo.mp4` (to be recorded). Never debug live.
+1. Before the talk: start `streamlit run demo/app.py` (or open the deployed app), and click once so the models load.
+2. Tab **Replay**, message **Prize jackpot**, model **Naive Bayes**, defense **Both** (the default),
+   attack **No attack**. Frame 1 shows the marker far right of the yellow line: **SPAM**.
+3. Click attack **All three**. The changed words are circled; frame 2 slides the marker across the
+   line: **HAM · fooled**. Point at the blue bars: the added chat words pulled it over.
+4. Frame 3 at the same time: **SPAM · caught again**. Its text says which disguised words
+   Normalize restored.
+5. If anything fails, play `demo/demo.mp4`. Never debug live.
 
 ---
 
@@ -181,15 +184,16 @@ Run each command and compare. Different numbers mean a different environment (ch
 
 Tick each one. Any failure goes to P3.
 
-- [ ] The page opens; the sidebar has **Model** and **Defense**; three tabs: Try a message, Results, About.
-- [ ] First example, NB, no defense, no attack → **SPAM**.
-- [ ] Combined attack → **HAM**; the changed words are highlighted.
-- [ ] Defense D1 + D2 → **SPAM** again.
-- [ ] A1 only, Defense D1 → **SPAM** (D1 undoes obfuscation).
-- [ ] A2 only: compare Defense D1 with D2. D1 should help little (real words cannot be undone), D2 should help a lot.
-- [ ] Type your own ham message ("are we still meeting at 6?") → should be **HAM** under every defense. If one says SPAM, write it down: a false positive is worth one sentence in the Discussion.
-- [ ] Switch the model to LR and SVM; the verdicts update without errors.
-- [ ] Results tab: every sub-tab shows a table or a figure, no red error box.
+- [ ] Navy title bar; tabs Replay, Results, About; controls on the left, three frames on the right.
+- [ ] Prize jackpot, Naive Bayes, No attack: frame 1 **SPAM · caught**; the marker is right of the yellow line.
+- [ ] All three attacks: changed words circled in the message; frame 2 **HAM · fooled**; frame 3 (defense Both) **SPAM · caught again**.
+- [ ] Disguise only, defense Normalize: frame 3 says which words were turned back.
+- [ ] Defense None: frame 3 shows the dashed "No defense selected" box.
+- [ ] Lunch plans (real chat): **HAM** in every frame. If one says SPAM, write it down: it is a false positive worth a sentence in the Discussion.
+- [ ] Switch to Logistic Regression and Linear SVM: frames update, no red error box.
+- [ ] Each frame's "Biggest pushes" bars: orange to the right (spam), blue to the left (chat).
+- [ ] Results tab: the recall chart, five findings, and every expander opens without an error.
+- [ ] Phone width (or a narrow window): frames stack in one column and nothing is cut off.
 
 ### 3.4 Reproducibility (optional: already done once; someone who did not write the code)
 
