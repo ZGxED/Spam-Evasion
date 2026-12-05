@@ -7,7 +7,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked
 **Status, 4 Dec (night):** all code, experiments, figures, the notebook, the UI and the paper draft are done
 (branch `finish-all`). **What is left can only be done by people:** owning and explaining the work,
 the human ratings, names in the paper, the demo recording and the rehearsal. See "What is left" below.
-**Internal deadline:** Thu 10 Dec. **Official deadline:** Mon 14 Dec.
+**Deadline: two days. Day 1 = Sat 5 Dec, Day 2 = Sun 6 Dec (submit).** Plan: `teamManual.md` Section 2.
 
 ---
 
@@ -15,15 +15,15 @@ the human ratings, names in the paper, the demo recording and the rehearsal. See
 
 | # | Task | Who | By | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **Own your part:** read your code and paper section, pass Level 3 of `selfTest.md` | everyone | Sun 6 Dec | ⬜ |
-| 2 | **Human ratings:** fill `score` in `human_eval/sheet.csv` (your rows only), then `python scripts/human_eval.py summary` | P1 (A3 rows), P2 (A1), P3 (A2), P4 (combined) | Mon 7 Dec | ⬜ |
-| 3 | Names, department, emails in `paper/main.tex` (red `[...]` markers) | P5 | Mon 7 Dec | ⬜ |
-| 4 | Rename the notebook to `Project_21_<Surname>.ipynb` (decision Q5) | P5 | Mon 7 Dec | ⬜ |
-| 5 | Compile the paper on Overleaf (`paper/README.md`), read it, fix wording | P5 merges, everyone reviews their section | Tue 8 Dec | ⬜ |
-| 6 | Re-run `python scripts/paper_numbers.py` after the ratings, re-upload to Overleaf | P5 | Tue 8 Dec | ⬜ |
-| 7 | Record a 2–3 minute UI demo `demo/demo.mp4` (`streamlit run demo/app.py`) | P3 | Wed 9 Dec | ⬜ |
-| 8 | Fresh-clone test by someone who did not write the code (`selfTest.md` Level 1) | P4 | Wed 9 Dec | ⬜ |
-| 9 | Rehearse the 5-minute talk twice, everyone speaks; one-minute talk per person | everyone | Thu 10 Dec | ⬜ |
+| 1 | **Own your part:** read your code and paper section, pass Level 3 of `selfTest.md` | everyone | Day 1 | ⬜ |
+| 2 | **Human ratings:** fill `score` in `human_eval/sheet.csv` (your rows only), then `python scripts/human_eval.py summary` | P1 (A3 rows), P2 (A1), P3 (A2), P4 (combined) | Day 1 | ⬜ |
+| 3 | Names, department, emails in `paper/main.tex` (red `[...]` markers) | P5 | Day 1 | ⬜ |
+| 4 | Rename the notebook to `Project_21_<Surname>.ipynb` (decision Q5) | P5 | Day 1 | ⬜ |
+| 5 | Compile the paper on Overleaf (`paper/README.md`), read it, fix wording | P5 merges, everyone reviews their section | Day 2 | ⬜ |
+| 6 | Re-run `python scripts/paper_numbers.py` after the ratings, re-upload to Overleaf | P5 | Day 1 evening | ⬜ |
+| 7 | Record a 2–3 minute UI demo `demo/demo.mp4` (`streamlit run demo/app.py`) | P3 | Day 1 | ⬜ |
+| 8 | Fresh-clone test by someone who did not write the code (optional; done once on 4 Dec) | P4 | if time | ⬜ |
+| 9 | Rehearse the 5-minute talk (twice if time), everyone speaks; one-minute talk per person | everyone | Day 2 | ⬜ |
 
 **Slides:** 10-slide deck with speaker notes (who says what, about 5 minutes): https://claude.ai/artifact/9JmgJf2yajp7p8a1QzwM82 (private to the lead until shared). Fill `[Team names]`, `[Course, department]` and `[Date]` on the cover.
 

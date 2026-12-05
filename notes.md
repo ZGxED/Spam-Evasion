@@ -12,7 +12,7 @@ extend it: three classifiers (NB, LR, Linear SVM), three evasion attacks, two de
 with confidence intervals and McNemar tests. The question: *how easily can a spammer fool classic
 text classifiers, and how much can cheap defenses recover?*
 
-**Deadline:** official Mon 14 Dec 2026. Internal Thu 10 Dec. Fri 11 to Sun 13 is buffer only.
+**Deadline:** two days from 5 Dec: Day 1 Sat 5, Day 2 Sun 6 (submit). Plan: `teamManual.md` Section 2.
 
 ## 2. Key facts (measured, seed 42)
 

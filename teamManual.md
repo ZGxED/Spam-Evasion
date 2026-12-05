@@ -9,7 +9,7 @@ Deeper material: [studyGuide.md](studyGuide.md) (what to study), [selfTest.md](s
 
 Contents
 1. [How to run it](#1-how-to-run-it)
-2. [Study plan, Sat 5 → Thu 10 Dec](#2-study-plan-sat-5--thu-10-dec)
+2. [Two-day plan](#2-two-day-plan-day-1--sat-5-dec-day-2--sun-6-dec)
 3. [Test manual: how to test anything](#3-test-manual-how-to-test-anything)
 4. [What we discuss with the professor](#4-what-we-discuss-with-the-professor)
 5. [Expected questions, and the answers that win](#5-expected-questions-and-the-answers-that-win)
@@ -78,21 +78,42 @@ Each script writes into `results/` and prints a short summary. They are independ
 
 ---
 
-## 2. Study plan, Sat 5 → Thu 10 Dec
+## 2. Two-day plan (Day 1 = Sat 5 Dec, Day 2 = Sun 6 Dec)
 
-About 2–3 hours a day. "Part A" and "Part B" refer to sections of [studyGuide.md](studyGuide.md);
-"Level" refers to [selfTest.md](selfTest.md).
+All the code, results, notebook, UI, paper and slides already exist. These two days are only for
+**owning the work, filling the human-only gaps, and rehearsing.** About 5–6 hours each day.
+If your dates are different, keep the order and shift the days.
 
-| Day | Everyone | Your own part (Part B) | Gate at the end of the day |
+### Day 1: own it (everyone, about 6 hours)
+
+| Time | Everyone | Who | Done when |
 | --- | --- | --- | --- |
-| **Sat 5** | Setup (1.1) on your own laptop. Part A1–A3: the brief, the dataset, text to numbers | Read your files in `src/` line by line | `23 passed` on your laptop; selfTest Level 1 done |
-| **Sun 6** | Part A4–A5: the three classifiers, the metrics | Your Part B section; run your scripts and read their CSVs | You can explain your code to a teammate without reading it |
-| **Mon 7** | Part A6–A7: adversarial ML, the statistics. **Rate your rows of `human_eval/sheet.csv`** | Your Level 3 questions, out loud | selfTest Level 2 with at most 2 misses; ratings done |
-| **Tue 8** | Read the compiled paper, all of it. Section 5 of this file (the questions) | Review your paper section (table in `paper/README.md`); fix wording | Every member signs off their section |
-| **Wed 9** | Rehearsal 1 with the slides and the live demo. Fresh-clone test (3.4) by P4 | Rehearse your slides from the speaker notes | Talk under 5:30; demo works on the presenting laptop |
-| **Thu 10** | Rehearsal 2. Mock Q&A: each person asks two questions from Section 5 to someone else | The one-minute talk on your part | Nobody says "ask X". **Internal deadline: submit-ready** |
+| 1st hour | Setup on your own laptop (1.1) | all | `23 passed` |
+| 2nd hour | Read your own files in `src/` and your scripts line by line; run them (table 1.3) | all | you can explain your code without reading it |
+| 30 min | **Rate your 10 rows** of `human_eval/sheet.csv` (scores 1–3, read the top of `scripts/human_eval.py`) | P1 (A3), P2 (A1), P3 (A2), P4 (combined) | no empty `score` in your rows |
+| 2 hours | Learn Section 5 of this file: the general questions (5.1, 5.6) and your own subsection | all | you can answer them out loud |
+| 1 hour | selfTest Level 3, your part only, out loud | all | at most one miss |
+| in parallel | Fill names, department, emails in `paper/main.tex` and the slide cover; rename the notebook | P5 | no `[...]` left |
+| in parallel | Record the 2–3 minute demo video `demo/demo.mp4` (1.5) | P3 | file exists |
+| evening | P5 runs `python scripts/human_eval.py summary` then `python scripts/paper_numbers.py` and commits | P5 | the paper no longer shows **[pending]** |
 
-Fri 11 → Mon 14 is buffer only. Nothing new is added after Thu 10.
+### Day 2: polish, rehearse, submit (everyone, about 5 hours)
+
+| Time | Everyone | Who | Done when |
+| --- | --- | --- | --- |
+| 1st hour | Compile the paper on Overleaf; each person reads **their own section** (table in `paper/README.md`) and sends fixes to P5 | all | everyone signs off |
+| 1 hour | Rehearsal 1 with slides and live demo on the presenting laptop; time it | all | under 5:30 |
+| 1 hour | Mock Q&A: each person asks two questions from Section 5 to someone else, especially 5.6 | all | nobody says "ask X" |
+| 30 min | Rehearsal 2 | all | smooth, on time |
+| 30 min | One-minute talk each: "our project" and "my part" | all | passed |
+| last hour | Merge `finish-all` into `main`, final `pytest -q`, submit the paper PDF + notebook | P5 | **submitted** |
+
+### Cut if you run out of time (in this order)
+
+1. The "break it on purpose" exercises (3.5).
+2. The fresh-clone test (3.4): already done once on 4 Dec, with identical results.
+3. Rehearsal 2 (keep the mock Q&A: it matters more).
+4. Never cut: the human ratings, the names in the paper, owning your part, one rehearsal.
 
 ### What each person must master (short form)
 
@@ -170,7 +191,7 @@ Tick each one. Any failure goes to P3.
 - [ ] Switch the model to LR and SVM; the verdicts update without errors.
 - [ ] Results tab: every sub-tab shows a table or a figure, no red error box.
 
-### 3.4 Reproducibility (P4 on Wed 9, someone who did not write the code)
+### 3.4 Reproducibility (optional: already done once; someone who did not write the code)
 
 ```bash
 cd /tmp && git clone https://github.com/ZGxED/Spam-Evasion.git fresh && cd fresh
@@ -223,7 +244,7 @@ Do these on a scratch branch and throw the change away afterwards (`git checkout
 | Hand-crafted features (the Challenge) | Not in the main grid; discussed in the paper | Our extension answers the same Challenge with an experiment; caps/`!`/URL features are future work |
 | ~3 hours of effort | About a week, 5 people | The extension, not the base project, is where the extra effort went |
 
-### 4.3 Questions to ask the professor (ideally before Thu 10)
+### 4.3 Questions to ask the professor (send them on Day 1)
 
 1. Is the extension acceptable as part of Project 21, or must the base project be graded separately?
 2. One notebook for the team: which surname goes into `Project_21_<Surname>.ipynb`?

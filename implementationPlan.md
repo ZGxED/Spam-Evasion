@@ -200,7 +200,7 @@ text before the vectorizer. Attacked training data comes only from training spam
 
 ## 4. Schedule
 
-**Official deadline: Mon 14 Dec 2026. Our internal deadline: Thu 10 Dec.** Everything is planned
+**Update 5 Dec: only two days remain (submit at the end of Sun 6 Dec); the day plan below is history. The current plan is `teamManual.md` Section 2.** Originally: official deadline Mon 14 Dec 2026, internal Thu 10 Dec. Everything is planned
 to finish by Day 7. Fri 11 to Sun 13 is buffer for slipped work only: nothing new is planned there.
 Daily 15-minute standup, evening push.
 
