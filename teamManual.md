@@ -7,6 +7,8 @@ Deeper material: [studyGuide.md](studyGuide.md) (what to study), [selfTest.md](s
 (quiz with hidden answers), [notes.md](notes.md) (decisions Q1–Q9 and findings),
 [attackSpec.md](attackSpec.md) (threat model). Status and owners: [progress.md](progress.md).
 
+**Who is who:** P1 Omar Hamdy (Naive Bayes, A2) · P2 Yahya Kahilo (Logistic Regression, A3) · P3 Abdullah Zain (Linear SVM, A1, UI) · P4 Kareem Atif (defenses) · P5 Mohammed Saeed (lead, evaluation, presenter).
+
 Contents
 1. [How to run it](#1-how-to-run-it)
 2. [Two-day plan](#2-two-day-plan-day-1--sat-5-dec-day-2--sun-6-dec)

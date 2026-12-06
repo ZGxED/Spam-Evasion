@@ -10,6 +10,8 @@ Linear SVM) on the SMS Spam Collection. Extends Project 21 (SMS Spam Detection) 
 after a readable combined attack, and about 8 in 10 again with normalization plus adversarial
 training. But adversarial training does not transfer to attacks it has not seen.
 
+**Who is who:** P1 Omar Hamdy (Naive Bayes, A2) · P2 Yahya Kahilo (Logistic Regression, A3) · P3 Abdullah Zain (Linear SVM, A1, UI) · P4 Kareem Atif (defenses) · P5 Mohammed Saeed (lead, evaluation, presenter).
+
 | Start here | |
 | --- | --- |
 | What is left, status, headline numbers | [progress.md](progress.md) |
@@ -17,6 +19,7 @@ training. But adversarial training does not transfer to attacks it has not seen.
 | Facts, decisions (Q1–Q9), findings | [notes.md](notes.md) |
 | Threat model and attack contract | [attackSpec.md](attackSpec.md) |
 | **Run, study, test, professor Q&A (start here)** | [teamManual.md](teamManual.md) |
+| **Presentation strategy (who says what, in what order, why)** | [presentationStrategy.md](presentationStrategy.md) |
 | What to study / test yourself | [studyGuide.md](studyGuide.md), [selfTest.md](selfTest.md) |
 | Professor's brief | [Prof. Look at the project.md](Prof.%20Look%20at%20the%20project.md) |
 | Paper (LaTeX) | [paper/](paper/README.md) |

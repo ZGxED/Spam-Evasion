@@ -11,6 +11,8 @@ the human ratings, names in the paper, the demo recording and the rehearsal. See
 
 ---
 
+**Who is who:** P1 Omar Hamdy (Naive Bayes, A2) · P2 Yahya Kahilo (Logistic Regression, A3) · P3 Abdullah Zain (Linear SVM, A1, UI) · P4 Kareem Atif (defenses) · P5 Mohammed Saeed (lead, evaluation, presenter).
+
 ## What is left (people only)
 
 | # | Task | Who | By | Status |
