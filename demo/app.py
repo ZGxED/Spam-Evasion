@@ -466,5 +466,8 @@ course compendium.
 - **Evaluation:** 5 random splits with 95% confidence intervals, McNemar tests,
   leave-one-attack-out, a duplicate check and a human meaning check.
 
+**Team:** Abdullah Zain, Mohammed Saeed, Yahya Kahilo, Omar Hamdy, Kareem Atif.  
+Arab Academy for Science, Technology and Maritime Transport (AASTMT), supervised by Prof. Mohamed Elhamahmy.
+
 The code, notebook and paper are in the repository: `README.md` is the starting point.
 """)

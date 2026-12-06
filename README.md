@@ -1,5 +1,8 @@
 # Evasion-Proof Spam Detection
 
+**Team:** Abdullah Zain, Mohammed Saeed, Yahya Kahilo, Omar Hamdy, Kareem Atif · AASTMT ·
+supervised by Prof. Mohamed Elhamahmy.
+
 Adversarial attacks and defenses on classical ML spam classifiers (Naive Bayes, Logistic Regression,
 Linear SVM) on the SMS Spam Collection. Extends Project 21 (SMS Spam Detection) of the AI compendium.
 

@@ -17,7 +17,7 @@ the human ratings, names in the paper, the demo recording and the rehearsal. See
 | --- | --- | --- | --- | --- |
 | 1 | **Own your part:** read your code and paper section, pass Level 3 of `selfTest.md` | everyone | Day 1 | ⬜ |
 | 2 | **Human ratings:** fill `score` in `human_eval/sheet.csv` (your rows only), then `python scripts/human_eval.py summary` | P1 (A3 rows), P2 (A1), P3 (A2), P4 (combined) | Day 1 | ⬜ |
-| 3 | Names, department, emails in `paper/main.tex` (red `[...]` markers) | P5 | Day 1 | ⬜ |
+| 3 | Names in `paper/main.tex` and on the slide cover | P5 | Day 1 | ✅ (6 Dec; department line says AASTMT only, emails omitted) |
 | 4 | Rename the notebook to `Project_21_<Surname>.ipynb` (decision Q5) | P5 | Day 1 | ⬜ |
 | 5 | Compile the paper on Overleaf (`paper/README.md`), read it, fix wording | P5 merges, everyone reviews their section | Day 2 | ⬜ |
 | 6 | Re-run `python scripts/paper_numbers.py` after the ratings, re-upload to Overleaf | P5 | Day 1 evening | ⬜ |
@@ -25,7 +25,7 @@ the human ratings, names in the paper, the demo recording and the rehearsal. See
 | 8 | Fresh-clone test by someone who did not write the code (optional; done once on 4 Dec) | P4 | if time | ⬜ |
 | 9 | Rehearse the 5-minute talk (twice if time), everyone speaks; one-minute talk per person | everyone | Day 2 | ⬜ |
 
-**Slides:** 10-slide deck with speaker notes (who says what, about 5 minutes): https://claude.ai/artifact/9JmgJf2yajp7p8a1QzwM82 (private to the lead until shared). Fill `[Team names]`, `[Course, department]` and `[Date]` on the cover.
+**Slides:** 10-slide deck with speaker notes (who says what, about 5 minutes): https://claude.ai/artifact/9JmgJf2yajp7p8a1QzwM82 (private to the lead until shared). Cover filled with the team and supervisor (6 Dec).
 
 ---
 

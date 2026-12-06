@@ -12,12 +12,13 @@
 
 \begin{document}
 
-\title{Evasion-Proof Spam Detection:\\Adversarial Attacks and Defenses on Classical ML Classifiers}
+\title{Evasion-Proof Spam Detection?\\Readable Attacks and Cheap Defenses on Classical SMS Spam Filters}
 
-\author{\IEEEauthorblockN{\todo{Name P1}, \todo{Name P2}, \todo{Name P3}, \todo{Name P4}, \todo{Name P5}}
-\IEEEauthorblockA{\todo{Department, University}\\
-Course project, extending Project 21 (SMS Spam Detection) of the AI compendium\\
-\todo{emails}}}
+\author{\IEEEauthorblockN{Abdullah Zain (241012613), Mohammed Saeed (241005449),\\
+Yahya Kahilo (241014458), Omar Hamdy (241004706), Kareem Atif (241004906)}
+\IEEEauthorblockA{Arab Academy for Science, Technology and Maritime Transport (AASTMT)\\
+Course project supervised by Prof.\ Mohamed Elhamahmy,\\
+extending Project 21 (SMS Spam Detection) of the AI compendium}}
 
 \maketitle
 
@@ -30,7 +31,7 @@ evasion attacks that keep a message readable: character obfuscation, good-word i
 black-box synonym swap. On clean data all three models catch about nine in ten spam messages
 (Naive Bayes accuracy \NBAcc, Cohen's $\kappa$ \NBKappa). Under the combined attack, spam recall
 falls to \RecCombBaseNB{} (NB), \RecCombBaseLR{} (LR) and \RecCombBaseSVM{} (SVM), averaged over
-five random splits. Text normalization alone fully undoes obfuscation at no clean cost;
+five random splits. Text normalization alone almost fully undoes obfuscation at no clean cost;
 combined with adversarial training it restores combined-attack recall to \RecCombDBothNB,
 \RecCombDBothLR{} and \RecCombDBothSVM. The recovery is statistically significant (McNemar, Holm
 corrected), but a leave-one-attack-out test shows that adversarial training does not transfer to
