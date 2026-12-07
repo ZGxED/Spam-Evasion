@@ -17,15 +17,14 @@
 \author{\IEEEauthorblockN{Abdullah Zain (241012613), Mohammed Saeed (241005449),\\
 Yahya Kahilo (241014458), Omar Hamdy (241004706), Kareem Atif (241004906)}
 \IEEEauthorblockA{Arab Academy for Science, Technology and Maritime Transport (AASTMT)\\
-Course project supervised by Prof.\ Mohamed Elhamahmy,\\
-extending Project 21 (SMS Spam Detection) of the AI compendium}}
+Supervised by Prof.\ Mohamed Elhamahmy}}
 
 \maketitle
 
 % ======================================================================================
 \begin{abstract}
 SMS spam filters built on bag-of-words models reach high accuracy on clean data, but spammers
-adapt. We extend the Project 21 baseline (Multinomial Naive Bayes on the SMS Spam Collection) to
+adapt. We extend a standard baseline (Multinomial Naive Bayes on the SMS Spam Collection) to
 three classifiers (Naive Bayes, Logistic Regression, Linear SVM) and test them against three
 evasion attacks that keep a message readable: character obfuscation, good-word insertion and a
 black-box synonym swap. On clean data all three models catch about nine in ten spam messages
@@ -46,11 +45,11 @@ adversarial training
 % ======================================================================================
 \section{Introduction}
 \label{sec:intro}
-Project 21 of the course compendium asks for a Multinomial Naive Bayes (MNB) classifier that
-labels an SMS message as spam or ham. MNB is the canonical bag-of-words baseline: it trains in
-milliseconds and is very accurate on the SMS Spam Collection~\cite{almeida2011}. The compendium
-itself points at the weakness of this setup: bag-of-words features miss much of what makes a
-message spam, which ``introduces the gap between bag-of-words and real text features''.
+A Multinomial Naive Bayes (MNB) classifier that labels an SMS message as spam or ham is the
+canonical bag-of-words baseline: it trains in milliseconds and is very accurate on the SMS Spam
+Collection~\cite{almeida2011}. Its weakness is equally well known: bag-of-words features count
+words and ignore what the message means, which leaves a gap between the features a filter sees
+and the text a person reads.
 
 Spam filtering is adversarial by nature~\cite{dalvi2004}: once a filter is deployed, spammers
 change their messages until they pass. We therefore ask: \emph{how easily can a spammer fool
@@ -62,7 +61,7 @@ knows which words are typical of spam and of ham (estimated from public data; we
 training set); for the third the attacker can query the filter's spam score but never sees its
 weights. Poisoning the training data is out of scope.
 
-\textbf{Contributions.} (i) We reproduce Project 21 in full and add LR and a linear SVM.
+\textbf{Contributions.} (i) We build and evaluate the MNB baseline in full and add LR and a linear SVM.
 (ii) We implement three readable evasion attacks and measure their damage. (iii) We evaluate two
 defenses and their combination with 5 seeds, 95\% confidence intervals and McNemar tests, a
 leave-one-attack-out test, a duplicate-leakage check and a human meaning check.
@@ -91,9 +90,9 @@ pipeline; we return to this in Section~\ref{sec:discussion}.
 \section{Dataset and Preprocessing}
 \label{sec:data}
 We use the SMS Spam Collection (UCI ID 482): \NMsgs{} messages, \NSpam{} spam (\SpamShare) and
-\NHam{} ham. The compendium's loading line, \texttt{pd.read\_csv(..., sep='\textbackslash t')},
+\NHam{} ham. The common loading line, \texttt{pd.read\_csv(..., sep='\textbackslash t')},
 reads only \TemplateRows{} rows because some messages contain quote characters; reading with
-\texttt{quoting=csv.QUOTE\_NONE} recovers all \NMsgs. Following the template we use a stratified
+\texttt{quoting=csv.QUOTE\_NONE} recovers all \NMsgs. We use a stratified
 80/20 split with seed 42 (\NTrain{} training, \NTest{} test messages); four more seeds (1--4)
 give the statistics in Section~\ref{sec:results}. Fig.~\ref{fig:classes} shows the class balance.
 
@@ -102,7 +101,7 @@ split \NOverlapTest{} test messages (\NOverlapSpam{} of them spam) also occur ve
 training set. This leakage inflates clean scores, so we repeat the main experiment with
 duplicates removed (Section~\ref{sec:robust}).
 
-\textbf{Preprocessing.} As the template requires, text is lowercased, punctuation is stripped,
+\textbf{Preprocessing.} Text is lowercased, punctuation is stripped,
 and a \texttt{CountVectorizer} (English stop words removed, \texttt{min\_df}=2,
 \texttt{max\_df}=0.95) is fitted on the training set only, giving \NFeat{} features. We strip
 punctuation by replacing it with a space. Deleting it instead glues URLs and prices into unique
@@ -112,7 +111,7 @@ of spam recall (5 seeds). LR and SVM use TF-IDF weights with the same vocabulary
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\columnwidth]{class_distribution}
-\caption{Class distribution in the seed-42 training set (template Figure 2).}
+\caption{Class distribution in the seed-42 training set .}
 \label{fig:classes}
 \end{figure}
 
@@ -120,7 +119,7 @@ of spam recall (5 seeds). LR and SVM use TF-IDF weights with the same vocabulary
 \section{Methods}
 \label{sec:methods}
 \subsection{Models}
-\textbf{MNB} ($\alpha=0.1$, learned priors; the compendium's specification) models
+\textbf{MNB} ($\alpha=0.1$, learned priors) models
 $P(w\mid\text{class})$ as a multinomial. \textbf{LR} uses $C=10$ and balanced class weights.
 \textbf{Linear SVM} uses $C=1$. Each model is a single scikit-learn~\cite{sklearn} pipeline, so
 attacks and defenses always act on raw text. Hyperparameters were chosen once, by 5-fold
@@ -183,33 +182,33 @@ models are compared with the exact McNemar test~\cite{dietterich1998} on the sam
 % ======================================================================================
 \section{Results}
 \label{sec:results}
-\subsection{Project 21 baseline (template Section 7)}
-Tables~\ref{tab:nbcm}--\ref{tab:overall} report the template's tables on the seed-42 test set.
+\subsection{Baseline on clean data}
+Tables~\ref{tab:nbcm}--\ref{tab:overall} report the baseline on the seed-42 test set.
 MNB reaches accuracy \NBAcc, macro F1 \NBMacroF, $\kappa$ \NBKappa{} and ROC-AUC \NBAUC; it
 trains in about \NBTrainMs{} ms and classifies a message in about \NBInferUs{}~$\mu$s. The
 majority-class baseline (always ``ham'') already scores \MajAcc{} accuracy but has macro F1
 \MajMacroF{} and $\kappa=0$, so the models are genuinely useful. Fig.~\ref{fig:cm} (left panel)
-is the template's Figure 1. Table~\ref{tab:features} lists the top-5 features: spam is
+shows the MNB confusion matrix. Table~\ref{tab:features} lists the top-5 features: spam is
 recognised by prize vocabulary, short codes and premium-rate markers (\emph{claim, prize, 150p,
 txt, uk}).
 
 \begin{table}[t]
 \centering
-\caption{MNB confusion matrix, seed 42 (template 7.2)}
+\caption{MNB confusion matrix, seed 42}
 \label{tab:nbcm}
 \input{generated/tab_nb_confusion.tex}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{MNB per-class metrics, seed 42 (template 7.3)}
+\caption{MNB per-class metrics, seed 42}
 \label{tab:nbclass}
 \resizebox{\columnwidth}{!}{\input{generated/tab_nb_per_class.tex}}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Overall performance on the clean test set, seed 42 (template 7.4)}
+\caption{Overall performance on the clean test set, seed 42}
 \label{tab:overall}
 \resizebox{\columnwidth}{!}{\input{generated/tab_overall.tex}}
 \end{table}
@@ -337,14 +336,14 @@ someone who did not write it (3 = same meaning and still spam, 2 = readable but 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{roc_pr}
-\caption{ROC and precision-recall curves of the base models, clean (solid) vs.\ combined attack (dashed), seed 42 (template Figure 3).}
+\caption{ROC and precision-recall curves of the base models, clean (solid) vs.\ combined attack (dashed), seed 42.}
 \label{fig:roc}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{cm_nb}
-\caption{MNB confusion matrices, seed 42: clean (template Figure 1), combined attack, and combined attack against D1+D2.}
+\caption{MNB confusion matrices, seed 42: clean, combined attack, and combined attack against D1+D2.}
 \label{fig:cm}
 \end{figure}
 
@@ -406,6 +405,14 @@ embedding and transformer models, and evaluate adaptive attackers that target th
 directly.
 
 % ======================================================================================
+\section*{Author Contributions}
+\textbf{Omar Hamdy} (241004706): Multinomial Naive Bayes and the good-word insertion attack (A2).
+\textbf{Yahya Kahilo} (241014458): Logistic Regression, its hyperparameter search and the synonym
+attack (A3). \textbf{Abdullah Zain} (241012613): linear SVM, the obfuscation attack (A1) and the
+interactive demo. \textbf{Kareem Atif} (241004906): the normalization (D1) and adversarial training
+(D2) defenses. \textbf{Mohammed Saeed} (241005449): project lead, evaluation design, statistics and
+the paper.
+
 \begin{thebibliography}{9}
 \bibitem{almeida2011} T.~A. Almeida, J.~M. G{\'o}mez Hidalgo, and A.~Yamakami, ``Contributions to the study of SMS spam filtering: New collection and results,'' in \emph{Proc. ACM DocEng}, 2011, pp.~259--262.
 \bibitem{dalvi2004} N.~Dalvi, P.~Domingos, Mausam, S.~Sanghai, and D.~Verma, ``Adversarial classification,'' in \emph{Proc. ACM SIGKDD}, 2004, pp.~99--108.
