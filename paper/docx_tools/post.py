@@ -10,17 +10,25 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
 IN, OUT = sys.argv[1], sys.argv[2]
-ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+DOC = len(sys.argv) > 3 and sys.argv[3] == "doc"   # full documentation: cover page + contents
+ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"]
 FONT = "Times New Roman"
 TITLE = "Evasion-Proof Spam Detection? Readable Attacks and Cheap Defenses on Classical SMS Spam Filters"
 AUTHORS = [("Abdullah Zain", "241012613"), ("Mohammed Saeed", "241005449"), ("Yahya Kahilo", "241014458"),
            ("Omar Hamdy", "241004706"), ("Kareem Atif", "241004906")]
 AFFIL = ["Arab Academy for Science, Technology and Maritime Transport (AASTMT)",
          "Supervised by Prof. Mohamed Elhamahmy"]
-UNNUMBERED = {"References", "Author Contributions"}
+UNNUMBERED = {"References", "Author Contributions", "Team and Contributions", "Appendix: How to Reproduce"}
+ROLES = {"Abdullah Zain": "Linear SVM, obfuscation attack (A1), demo application",
+         "Mohammed Saeed": "Project lead, evaluation and statistics, documentation",
+         "Yahya Kahilo": "Logistic Regression, synonym attack (A3)",
+         "Omar Hamdy": "Multinomial Naive Bayes, good-word attack (A2)",
+         "Kareem Atif": "Defenses: normalization (D1), adversarial training (D2)"}
+DATE = "December 2026"
 COL_W, PAGE_W = Inches(3.45), Inches(7.0)
 
 d = docx.Document(IN)
+COVER_TBL = None
 
 
 def font(rpr_owner, size=None, bold=None, italic=None, small_caps=None):
@@ -116,12 +124,70 @@ def before(text_runs, size, align=WD_ALIGN_PARAGRAPH.CENTER, after=0, italic=Fal
     for txt in text_runs:
         r = p.add_run(txt); font(r, size, italic=italic)
     return p
-before([TITLE], 24, after=14)
-before(["   ·   ".join(f"{n} ({i})" for n, i in AUTHORS[:3])], 11, after=0)
-before(["   ·   ".join(f"{n} ({i})" for n, i in AUTHORS[3:])], 11, after=4)
-for k, a in enumerate(AFFIL):
-    last = before([a], 10, after=14 if k == len(AFFIL) - 1 else 0, italic=True)
-end_section_here(last, 1, continuous=False)
+def page_break(p):
+    r = p.add_run(); br = OxmlElement("w:br"); br.set(qn("w:type"), "page"); r._r.append(br)
+
+
+if not DOC:
+    before([TITLE], 24, after=14)
+    before(["   ·   ".join(f"{n} ({i})" for n, i in AUTHORS[:3])], 11, after=0)
+    before(["   ·   ".join(f"{n} ({i})" for n, i in AUTHORS[3:])], 11, after=4)
+    for k, a in enumerate(AFFIL):
+        last = before([a], 10, after=14 if k == len(AFFIL) - 1 else 0, italic=True)
+    end_section_here(last, 1, continuous=False)
+else:
+    # page 1: cover
+    p = before([AFFIL[0]], 15, after=6); p.runs[0].bold = True
+    before(["Course Project · Technical Documentation (IEEE format)"], 12, after=120)
+    p = before(["Evasion-Proof Spam Detection?"], 30, after=8); p.runs[0].bold = True
+    before(["Readable Attacks and Cheap Defenses on Classical SMS Spam Filters"], 16, after=96, italic=True)
+    p = before(["Prepared by"], 13, after=8); p.runs[0].bold = True
+    tbl = d.add_table(rows=1 + len(AUTHORS), cols=3)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    for j, h in enumerate(["Name", "Student ID", "Role"]):
+        cell = tbl.rows[0].cells[j]; cell.text = h
+    for i, (n, sid) in enumerate(AUTHORS, start=1):
+        for j, v in enumerate([n, sid, ROLES[n]]):
+            tbl.rows[i].cells[j].text = v
+    for i, row in enumerate(tbl.rows):
+        for j, (cell, w) in enumerate(zip(row.cells, (Inches(1.7), Inches(1.2), Inches(3.6)))):
+            cell.width = w
+            for cp in cell.paragraphs:
+                cp.paragraph_format.first_line_indent = Inches(0)
+                cp.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT if j != 1 else WD_ALIGN_PARAGRAPH.CENTER
+                cp.paragraph_format.space_before = cp.paragraph_format.space_after = Pt(3)
+                for r in cp.runs: font(r, 11, bold=(i == 0))
+    first._p.addprevious(tbl._tbl)
+    COVER_TBL = tbl._tbl
+    p = before(["Supervised by"], 13, after=4); p.paragraph_format.space_before = Pt(60); p.runs[0].bold = True
+    before(["Prof. Mohamed Elhamahmy"], 14, after=72)
+    p = before([DATE], 12, after=0)
+    page_break(p)
+    # page 2: table of contents
+    p = before(["Table of Contents"], 16, after=12); p.runs[0].bold = True
+    p = before([], 10, align=WD_ALIGN_PARAGRAPH.LEFT)
+    for kind, val in (("begin", None), ("instr", 'TOC \\o "1-2" \\h \\z \\u'), ("separate", None),
+                      ("text", "Right-click here and choose Update Field to build the table of contents."),
+                      ("end", None)):
+        r = p.add_run()
+        if kind == "instr":
+            it = OxmlElement("w:instrText"); it.set(qn("xml:space"), "preserve"); it.text = val; r._r.append(it)
+        elif kind == "text":
+            r.text = val
+        else:
+            fc = OxmlElement("w:fldChar"); fc.set(qn("w:fldCharType"), kind); r._r.append(fc)
+    end_section_here(p, 1, continuous=False)
+    # Word asks to update fields (the contents) when the file is opened
+    sett = d.settings.element
+    uf = OxmlElement("w:updateFields"); uf.set(qn("w:val"), "true")
+    later = [qn(f"w:{t}") for t in ("hdrShapeDefaults", "footnotePr", "endnotePr", "compat", "docVars", "rsids",
+                                     "mathPr", "attachedSchema", "themeFontLang", "clrSchemeMapping",
+                                     "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade",
+                                     "captions", "readModeInkLockDown", "smartTagType", "schemaLibrary",
+                                     "shapeDefaults", "doNotEmbedSmartTags", "decimalSymbol", "listSeparator")]
+    nxt = next((e for e in sett if e.tag in later), None)
+    nxt.addprevious(uf) if nxt is not None else sett.append(uf)
+FIRST_BODY_BREAK = DOC   # the first body section starts on a new page (page 3)
 
 # ---- body paragraphs -----------------------------------------------------------------------
 n1 = n2 = 0
@@ -165,7 +231,8 @@ for p in d.paragraphs:
         for r in p.runs: r.text = ""
         p.paragraph_format.space_after = Pt(0)
         # a section break paragraph ends the section before it
-        end_section_here(p, 2 if start else 1)
+        end_section_here(p, 2 if start else 1, continuous=not FIRST_BODY_BREAK)
+        FIRST_BODY_BREAK = False
         wide = start
     elif txt.startswith("[") and txt[1:3].rstrip("]").isdigit():
         p.paragraph_format.first_line_indent = Inches(0)
@@ -186,6 +253,19 @@ def border(parent, tag, val="single", sz=6):
     parent.append(e)
 
 for tb in d.tables:
+    if tb._tbl is COVER_TBL:
+        continue
+    if any(True for _ in tb._tbl.iter(qn("w:drawing"))):   # side-by-side figures: no rules, fit the page
+        tb.alignment = WD_TABLE_ALIGNMENT.CENTER
+        exts = list(tb._tbl.iter(qn("wp:extent")))
+        total = sum(int(e.get("cx")) for e in exts)
+        if total > PAGE_W:
+            ratio = PAGE_W / total
+            for e in exts:
+                e.set("cx", str(int(int(e.get("cx")) * ratio))); e.set("cy", str(int(int(e.get("cy")) * ratio)))
+            for e in tb._tbl.iter(qn("a:ext")):
+                e.set("cx", str(int(int(e.get("cx")) * ratio))); e.set("cy", str(int(int(e.get("cy")) * ratio)))
+        continue
     tb.alignment = WD_TABLE_ALIGNMENT.CENTER
     tblPr = tb._tbl.tblPr
     for old in tblPr.findall(qn("w:tblBorders")):
@@ -208,6 +288,29 @@ for tb in d.tables:
                 later = [qn(f"w:{t}") for t in ("shd", "noWrap", "tcMar", "textDirection", "tcFitText", "vAlign", "hideMark")]
                 nxt = next((e for e in tcPr if e.tag in later), None)
                 nxt.addprevious(tb_) if nxt is not None else tcPr.append(tb_)
+
+# page numbers in the footer (none on the cover)
+sec0 = d.sections[0]
+if DOC:
+    sec0.different_first_page_header_footer = True
+fp = sec0.footer.paragraphs[0]
+fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+for kind in ("begin", "instr", "separate", "text", "end"):
+    r = fp.add_run()
+    if kind == "instr":
+        it = OxmlElement("w:instrText"); it.set(qn("xml:space"), "preserve"); it.text = "PAGE"; r._r.append(it)
+    elif kind == "text":
+        r.text = "1"
+    else:
+        fc = OxmlElement("w:fldChar"); fc.set(qn("w:fldCharType"), kind); r._r.append(fc)
+    font(r, 9)
+
+# pandoc writes short list ids; the schema wants 8 hex digits
+try:
+    for e in d.part.numbering_part.element.iter(qn("w:nsid")):
+        e.set(qn("w:val"), e.get(qn("w:val"))[-8:].rjust(8, "0"))
+except NotImplementedError:
+    pass
 
 # core properties
 d.core_properties.title = TITLE
