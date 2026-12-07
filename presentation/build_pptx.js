@@ -1,6 +1,6 @@
 // Builds presentation/Evasion-Proof-Spam-Detection.pptx in the team's running order:
 //   Part 1 Mohammed: problem and attacks · Part 2 Kareem: defenses and live demo ·
-//   Part 3 models: Omar (NB deck), Yahya (LR deck), Abdullah (SVM, in this deck) ·
+//   Part 3 models: Omar (Naive Bayes), Yahya (Logistic Regression), Abdullah (SVM), 2 slides each ·
 //   Part 4 Mohammed: evaluation and close · then backup slides.
 // Word-for-word speaker scripts are in the notes (presentationStrategy.md).
 // Every number is taken from results/ (5-seed means unless the slide says seed 42).
@@ -69,6 +69,9 @@ function mono(s, t, x, y, w, h, size = 15) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: C.accent6 }, line: { type: "none" } });
   text(s, t, { x: x + 0.2, y: y + 0.12, w: w - 0.4, h: h - 0.24, fontFace: "Courier New", fontSize: size, color: C.text1, valign: "middle" });
 }
+const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.dk2, fontSize: 14, fill: { color: HEX.lt2 } } });
+const cell = (t, o = {}) => ({ text: t, options: { fontSize: 18, color: HEX.dk1, ...o } });
+const hit = (t) => cell(t, { bold: true, color: HEX.accent4 });
 const notes = (s, who, secs, script, extra = "") =>
   s.addNotes(`SPEAKER: ${who} (about ${secs} seconds)\n\n${script}${extra ? "\n\n" + extra : ""}`);
 
@@ -224,7 +227,7 @@ notes(s, "Kareem Atif", 70,
   "each filter works inside, starting with Omar and Naive Bayes.",
   "BEFORE THE TALK: open the app, click through Prize jackpot / Naive Bayes / Both once so the models are loaded. " +
   "The Message list has 6 real spam and 3 real chat messages from the test set; every spam one shows the full story on all three models. " +
-  "If anything fails, play demo/demo.mp4 and move on. Never debug live. HAND OVER to Omar (switch to his file).");
+  "If anything fails, play demo/demo.mp4 and move on. Never debug live. HAND OVER to Omar.");
 
 // ============================================================================================
 // PART 3 · The three models
@@ -242,10 +245,122 @@ s.addText("Under the hood: three filters", { placeholder: "title" });
 });
 text(s, "Same data, same preprocessing (lower-case, punctuation to spaces, English stop words removed), same attacks and defenses.",
   { x: M, y: 6.2, w: CW - 1.2, h: 0.65, fontSize: 16, color: C.background1 });
-notes(s, "Omar Hamdy, while switching to his own file", 5,
-  "Show this slide while switching files: Omar's Naive Bayes deck, then Yahya's Logistic Regression deck, " +
-  "then come back here for Abdullah's SVM slides.",
-  "ORDER: Omar about 75 seconds (his slides 4, 7, 8, 10, 11 only), Yahya about 60 seconds (his 3 slides), Abdullah about 60 seconds (next 2 slides).");
+notes(s, "Omar Hamdy", 10,
+  "We built three filters. They see the same data and face the same attacks and defenses, but each one " +
+  "decides differently. I start with Naive Bayes, then Yahya with Logistic Regression and Abdullah with the SVM.",
+  "ORDER: Omar about 75 seconds (2 slides), Yahya about 60 seconds (2 slides), Abdullah about 65 seconds (2 slides).");
+
+// NB 1 (Omar)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P3 });
+s.addText("Naive Bayes: add up the word evidence", { placeholder: "title" });
+const steps = ["Message", "Clean", "Count words", "Naive Bayes", "SPAM / HAM"];
+const sw = (CW - 4 * 0.25) / 5;
+steps.forEach((t, i) => {
+  const x = M + i * (sw + 0.25);
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.55, w: sw, h: 0.6, rectRadius: 0.08,
+    fill: { color: i === 3 ? C.accent1 : C.background1 }, line: { color: "DEDBD0", width: 1 }, objectName: `nb-step-${i}` });
+  text(s, t, { x, y: 1.55, w: sw, h: 0.6, fontSize: 16, bold: true, align: "center", valign: "middle", color: i === 3 ? C.background1 : C.text1 });
+});
+card(s, M, 2.5, 6.6, 4.05, "nb-how");
+owner(s, "OMAR HAMDY", M + 0.35, 2.75, 5.9);
+text(s, [
+  { text: "Clean: lower-case, punctuation to spaces, English stop words removed.", options: { bullet: true, breakLine: true } },
+  { text: "Count: each message becomes word counts over 3,348 known words.", options: { bullet: true, breakLine: true } },
+  { text: "Decide: start from the spam/chat ratio in training, then add, for every word, how much more typical it is of spam than of chat. Above 0 = spam.", options: { bullet: true, breakLine: true } },
+  { text: "“Naive”: every word counts on its own; the order and context of words are ignored.", options: { bullet: true } },
+], { x: M + 0.35, y: 3.15, w: 5.9, h: 3.2, fontSize: 16, paraSpaceAfter: 8 });
+card(s, 7.6, 2.5, 5.133, 4.05, "nb-smoothing");
+owner(s, "SMOOTHING (ALPHA = 0.1)", 7.95, 2.75, 4.5);
+mono(s, "P(word | class) =\n (count + α) /\n (total + α × vocabulary)", 7.95, 3.15, 4.45, 1.35, 15);
+text(s, "A word never seen in one class would get probability 0 and wipe out the whole score. Adding a small α keeps every word possible. Class priors are learned from training data (fit_prior = True).",
+  { x: 7.95, y: 4.7, w: 4.45, h: 1.7, fontSize: 15 });
+notes(s, "Omar Hamdy", 40,
+  "I am Omar; I built the Naive Bayes filter and the good-words attack. A message goes through three steps. " +
+  "First we clean it: lower-case, punctuation becomes spaces, and common English words are removed. Then we " +
+  "count the words, over a vocabulary of 3,348 words. Then Naive Bayes decides: it starts from how common " +
+  "spam is in training, and for every word adds how much more typical that word is of spam than of normal " +
+  "chat. Above zero means spam. It is called naive because every word counts on its own; it ignores order " +
+  "and context. One detail: a word never seen in one class would get probability zero and wipe out the whole " +
+  "score, so we add a small smoothing value, alpha 0.1.");
+
+// NB 2 (Omar)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P3 });
+s.addText("Why good words beat Naive Bayes", { placeholder: "title" });
+text(s, "ORIGINAL", { x: M, y: 1.65, w: colW, h: 0.3, fontSize: 13, bold: true, charSpacing: 1 });
+text(s, "WITH TEN GOOD WORDS (ATTACK 2)", { x: M + colW + 0.5, y: 1.65, w: colW, h: 0.3, fontSize: 13, bold: true, charSpacing: 1 });
+mono(s, "Congratulations! You won a free prize.", M, 2.0, colW, 1.2, 16);
+mono(s, "Congratulations! You won a free prize. juz goin lor able early oh happy did dat class", M + colW + 0.5, 2.0, colW, 1.2, 16);
+text(s, "Naive Bayes: SPAM (score +13.6)", { x: M, y: 3.35, w: colW, h: 0.45, fontSize: 20, bold: true, color: C.text1 });
+text(s, "Naive Bayes: HAM (score −29.3)", { x: M + colW + 0.5, y: 3.35, w: colW, h: 0.45, fontSize: 20, bold: true, color: C.accent4 });
+[["Every word votes", "Each chat word adds its own push toward chat. Ten of them outweigh prize and won."],
+ ["No context", "Nothing checks whether the added words belong to the message."],
+ ["0.379", "spam caught by Naive Bayes under good words alone, the lowest of all three filters (5 splits)."]].forEach(([h, b], i) => {
+  const x = M + i * (c3 + 0.3);
+  card(s, x, 4.15, c3, 2.4, `nb-why-${i}`);
+  text(s, h, { x: x + 0.3, y: 4.35, w: c3 - 0.6, h: 0.6, fontSize: i === 2 ? 36 : 22, bold: true, color: i === 2 ? C.accent4 : C.text1, fontFace: THEME.headFontFace });
+  text(s, b, { x: x + 0.3, y: 5.05, w: c3 - 0.6, h: 1.35, fontSize: 15 });
+});
+notes(s, "Omar Hamdy", 35,
+  "This is why my attack hits Naive Bayes hardest. The message on the left scores plus 13.6: spam. Our attack " +
+  "adds ten everyday chat words, and the score drops to minus 29: ham. Every word votes on its own, so ten " +
+  "chat words outweigh prize and won, and nothing checks whether they belong to the message. Under this " +
+  "attack alone, Naive Bayes catches only 38 percent of spam, the lowest of our three filters. Now Yahya, " +
+  "with Logistic Regression.",
+  "The attacked text is the real output of our attack on this message (seed 42).");
+
+// LR 1 (Yahya)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P3 });
+s.addText("Logistic Regression: one weight per word", { placeholder: "title" });
+card(s, M, 1.6, 6.6, 4.95, "lr-how");
+owner(s, "YAHYA KAHILO", M + 0.35, 1.85, 5.9);
+head(s, "How it decides", M + 0.35, 2.2, 5.9);
+mono(s, "z = b + Σ wᵢ · xᵢ      P(spam) = sigmoid(z)", M + 0.35, 2.75, 5.9, 0.7, 16);
+text(s, [
+  { text: "xᵢ is the TF-IDF score of word i: rare, telling words count more (words in fewer than 2 messages or over 95% of them are dropped).", options: { bullet: true, breakLine: true } },
+  { text: "wᵢ is a learned weight: positive pushes toward spam, negative toward chat.", options: { bullet: true, breakLine: true } },
+  { text: "The sigmoid turns the sum into a spam probability; z above 0 means P(spam) above 0.5.", options: { bullet: true, breakLine: true } },
+  { text: "Training minimises log-loss with L2 regularisation; C sets how strong it is.", options: { bullet: true } },
+], { x: M + 0.35, y: 3.65, w: 5.9, h: 2.8, fontSize: 15, paraSpaceAfter: 6 });
+card(s, 7.6, 1.6, 5.133, 4.95, "lr-words");
+owner(s, "STRONGEST WORDS (LEARNED WEIGHTS)", 7.95, 1.85, 4.5);
+mono(s, "SPAM          CHAT\nuk     +8.13  lt     −3.93\ntxt    +7.39  gt     −3.90\nmobile +7.15  ll     −3.41\n150p   +6.74  ok     −3.10\nclaim  +6.53  later  −3.06", 7.95, 2.3, 4.45, 2.5, 15);
+text(s, "The same kind of words as the SVM: it learns the same idea, with a different training rule.",
+  { x: 7.95, y: 5.05, w: 4.45, h: 1.2, fontSize: 15 });
+text(s, "Seed-42 training data. Source: results/top_features.csv.", { x: M, y: 6.95, w: 9, h: 0.3, fontSize: 11 });
+notes(s, "Yahya Kahilo", 30,
+  "I am Yahya; I built Logistic Regression and the synonym attack. Each message becomes TF-IDF scores, so " +
+  "rare, telling words count more. The model learns one weight per word, positive for spam and negative for " +
+  "chat, adds them up, and the sigmoid turns the sum into a spam probability. Above 0.5 is spam. On the right " +
+  "are its strongest words: uk, txt and mobile for spam; ok and later for chat.");
+
+// LR 2 (Yahya)
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P3 });
+s.addText("Choosing its settings on training data only", { placeholder: "title" });
+s.addTable([
+  [hdr("C"), hdr("Class weight"), hdr("Spam caught"), hdr("F1")],
+  [cell("1"), cell("none"), cell("0.729"), cell("0.838")],
+  [cell("1"), cell("balanced"), cell("0.921"), cell("0.927")],
+  [cell("10"), cell("balanced", { bold: true }), hit("0.923"), hit("0.939 ± 0.014")],
+  [cell("100"), cell("balanced"), cell("0.925"), cell("0.943 ± 0.012")],
+], { x: M, y: 1.6, w: 6.6, colW: [1.0, 1.9, 1.7, 2.0], rowH: 0.55, border: { type: "solid", pt: 0.75, color: "DEDBD0" },
+  valign: "middle", margin: [0.06, 0.15, 0.06, 0.15] });
+card(s, 7.6, 1.6, 5.133, 4.95, "lr-why");
+owner(s, "WHY THESE SETTINGS", 7.95, 1.85, 4.5);
+text(s, [
+  { text: "Balanced weights: ", options: { bold: true, color: C.text1 } },
+  { text: "only 13.4% of messages are spam, so each spam counts more in training. Spam caught rises from 0.729 to 0.921.", options: { breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 8 } },
+  { text: "C = 10: ", options: { bold: true, color: C.text1 } },
+  { text: "within one standard deviation of C = 100, with stronger regularisation, so it is less likely to overfit." },
+], { x: 7.95, y: 2.3, w: 4.45, h: 4.0, fontSize: 16 });
+text(s, "5-fold stratified cross-validation on the training split (seed 42); the test set was never used. Source: results/decision_q2_cv.csv.",
+  { x: M, y: 6.75, w: CW - 1.2, h: 0.5, fontSize: 12 });
+notes(s, "Yahya Kahilo", 30,
+  "We chose the settings with five-fold cross-validation on the training data only; the test set was never " +
+  "used. Only 13.4 percent of messages are spam, so we used balanced class weights: each spam message counts " +
+  "more in training, and spam caught rises from 73 to 92 percent. For C, 10 and 100 are within one standard " +
+  "deviation, so we kept 10, the stronger regularisation, which is less likely to overfit. Now Abdullah, " +
+  "with the SVM.");
 
 // SVM 1
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P3 });
@@ -332,9 +447,6 @@ notes(s, "Mohammed Saeed", 35,
 // Damage
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P4 });
 s.addText("Spam caught collapses under the combined attack", { placeholder: "title" });
-const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.dk2, fontSize: 14, fill: { color: HEX.lt2 } } });
-const cell = (t, o = {}) => ({ text: t, options: { fontSize: 18, color: HEX.dk1, ...o } });
-const hit = (t) => cell(t, { bold: true, color: HEX.accent4 });
 s.addTable([
   [hdr("Filter"), hdr("Clean"), hdr("Disguise"), hdr("Good words"), hdr("Synonyms"), hdr("All three")],
   [cell("Naive Bayes"), cell("0.929"), cell("0.914"), hit("0.379"), cell("0.824"), hit("0.090")],

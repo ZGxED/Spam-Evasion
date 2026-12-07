@@ -81,31 +81,31 @@ it is real code, not slides.
 
 ## 4. Running order and time (updated 7 Dec: the team's flow, about 10 minutes, then questions)
 
-Files: the main deck `presentation/Evasion-Proof-Spam-Detection.pptx`, Omar's
-`Spam-Evasion Project_ P1 Defense.pptx` and Yahya's `Logistic Regression_ The SMS Spam Classifier (1).pptx`.
-Open all three and the app before the talk.
+One file: `presentation/Evasion-Proof-Spam-Detection.pptx` (18 talk slides + 4 backup). Omar's and Yahya's
+own decks were merged into it in the same design; their originals are in `presentation/team-originals/`.
+Open the deck and the app before the talk.
 
 | Part | Slides | Speaker | Time | What the professor should take away |
 | --- | --- | --- | --- | --- |
-| 1 | Main 1–4: title, the problem, one message rewritten, the three attacks | Mohammed Saeed | 2:35 | Filters count words, so readable edits fool them |
-| 2 | Main 5–6: two defenses, live demo | Kareem Atif | 2:00 | Undo the disguise; train on attacks; it works live |
-| 3a | Main 7 (divider), then Omar's deck, slides 4, 7, 8, 10, 11 only | Omar Hamdy | 1:15 | How NB decides, and why good words hit it hardest |
-| 3b | Yahya's deck, 3 slides | Yahya Kahilo | 1:00 | How LR weighs words; why balanced and C=10 |
-| 3c | Main 8–9: SVM | Abdullah Zain | 1:05 | Max margin; accurate but no shield |
-| 4 | Main 10–14: measuring, damage, recovery, limits, takeaways | Mohammed Saeed | 2:25 | 9 in 10 → under 1 in 10 → about 8 in 10, and the limits |
+| 1 | 1–4: title, the problem, one message rewritten, the three attacks | Mohammed Saeed | 2:35 | Filters count words, so readable edits fool them |
+| 2 | 5–6: two defenses, live demo | Kareem Atif | 2:00 | Undo the disguise; train on attacks; it works live |
+| 3a | 7–9: divider, Naive Bayes ×2 | Omar Hamdy | 1:25 | How NB decides, and why good words hit it hardest |
+| 3b | 10–11: Logistic Regression ×2 | Yahya Kahilo | 1:00 | How LR weighs words; why balanced and C=10 |
+| 3c | 12–13: Linear SVM ×2 | Abdullah Zain | 1:05 | Max margin; accurate but no shield |
+| 4 | 14–18: measuring, damage, recovery, limits, takeaways | Mohammed Saeed | 2:25 | 9 in 10 → under 1 in 10 → about 8 in 10, and the limits |
 | | **Total** | | **≈ 10:20** | about 4–5 minutes left for questions |
 
 **Why this order works:** hook (the problem and the attacks) → fix (defenses, shown live) → under the hood
 (each owner explains their filter) → proof (the numbers). Mohammed names the three filters on slide 2, so the
 attacks and the demo make sense before the model parts.
 
-**Rules for the model parts:** about one minute each. Omar must skip his overview, scope, code, metrics,
-limitations, Q&A and image-source slides (they repeat others' parts or are not for showing); his Q&A slide is
-for revision only.
+**Rules for the model parts:** two slides and about one minute each, the same pattern for all three:
+how the filter decides, then its key point (Naive Bayes: why good words beat it; Logistic Regression: how its
+settings were chosen; SVM: why the margin is no shield). Omar's original Q&A slide is good revision material.
 
 ### If time is short
 
-Cut in this order: Omar's smoothing slide; the SVM's first slide (keep the numbers slide); the recovery chart
+Cut in this order: the smoothing card (Omar skips it); the SVM's first slide (keep the numbers slide); the recovery chart
 (say "back to about 8 in 10" on the limits slide). Never cut: the attacks, the demo, the damage table, the limits.
 
 ## 5. What to say per section, and what not to get lost in
