@@ -1,5 +1,8 @@
-// Builds presentation/Evasion-Proof-Spam-Detection.pptx: the 10-slide talk plus 4 backup slides,
-// with word-for-word speaker scripts per team member in the notes (presentationStrategy.md).
+// Builds presentation/Evasion-Proof-Spam-Detection.pptx in the team's running order:
+//   Part 1 Mohammed: problem and attacks · Part 2 Kareem: defenses and live demo ·
+//   Part 3 models: Omar (NB deck), Yahya (LR deck), Abdullah (SVM, in this deck) ·
+//   Part 4 Mohammed: evaluation and close · then backup slides.
+// Word-for-word speaker scripts are in the notes (presentationStrategy.md).
 // Every number is taken from results/ (5-seed means unless the slide says seed 42).
 // Run:  npm install pptxgenjs@3.12.0  then  node presentation/build_pptx.js
 const path = require("path");
@@ -70,24 +73,51 @@ const notes = (s, who, secs, script, extra = "") =>
   s.addNotes(`SPEAKER: ${who} (about ${secs} seconds)\n\n${script}${extra ? "\n\n" + extra : ""}`);
 
 // ============================================================================================
-// 1. Title
-pres.addSection({ title: "The question" });
-let s = pres.addSlide({ masterName: "DARK", sectionTitle: "The question" });
+// PART 1 · Mohammed Saeed: the problem and the attacks
+pres.addSection({ title: "1 · Problem and attacks (Mohammed)" });
+const P1 = "1 · Problem and attacks (Mohammed)";
+let s = pres.addSlide({ masterName: "DARK", sectionTitle: P1 });
 s.addText("Evasion-Proof Spam Detection", { placeholder: "title" });
 text(s, "Can small edits that a person barely notices fool a spam filter? And can we stop them?",
   { x: M, y: 3.55, w: 10.5, h: 1.0, fontSize: 24, color: C.accent5 });
 text(s, "Abdullah Zain · Mohammed Saeed · Yahya Kahilo · Omar Hamdy · Kareem Atif",
   { x: M, y: 5.75, w: CW, h: 0.4, fontSize: 18, color: C.background1, bold: true });
-text(s, "AASTMT · Supervised by Prof. Mohamed Elhamahmy · Project 21 (SMS Spam Detection), extended",
+text(s, "Arab Academy for Science, Technology and Maritime Transport (AASTMT) · Supervised by Prof. Mohamed Elhamahmy",
   { x: M, y: 6.2, w: CW, h: 0.4, fontSize: 16, color: C.accent5 });
-notes(s, "Mohammed Saeed", 20,
+notes(s, "Mohammed Saeed", 15,
   "Good evening. We are Abdullah Zain, Mohammed Saeed, Yahya Kahilo, Omar Hamdy and Kareem Atif. " +
-  "Our project starts from Project 21, SMS spam detection with Naive Bayes. We built it fully, and then " +
-  "asked one more question: what happens when the spammer fights back? Can small edits that a person " +
-  "barely notices fool the filter, and can we stop them?");
+  "Our project asks a simple question: can a spammer fool an SMS spam filter with small edits that a " +
+  "person barely notices, and if so, can we stop it?");
 
-// 2. One message, one rewrite
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "The question" });
+// 2. The problem
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P1 });
+s.addText("Spam filters look excellent, but they only count words", { placeholder: "title" });
+text(s, "98.6%", { x: M, y: 1.65, w: 5.2, h: 1.5, fontSize: 80, bold: true, color: C.text1, fontFace: THEME.headFontFace });
+text(s, "of test messages classified correctly by our Naive Bayes filter, and about 9 in 10 spam messages caught",
+  { x: M, y: 3.25, w: 5.0, h: 0.9, fontSize: 18 });
+text(s, "We built three classic filters: Naive Bayes, Logistic Regression and a linear SVM, trained on 5,574 real SMS messages.",
+  { x: M, y: 4.4, w: 5.0, h: 1.0, fontSize: 16, color: C.text1 });
+card(s, 6.3, 1.6, 6.433, 4.9, "how-it-decides");
+owner(s, "HOW THEY DECIDE", 6.65, 1.9, 5.7);
+text(s, "Each known word pushes a score toward spam or toward chat. Words the filter never saw are ignored. Above 0 means spam.",
+  { x: 6.65, y: 2.3, w: 5.75, h: 1.0, fontSize: 16 });
+mono(s, "claim  +7.8    later  −6.0\nprize  +7.6    lunch  −4.8\nfree   +2.3    home   −3.8", 6.65, 3.4, 5.75, 1.35, 16);
+text(s, [{ text: "The weakness: ", options: { bold: true, color: C.text1 } },
+  { text: "change the words and you change the verdict, without changing what a person reads." }],
+  { x: 6.65, y: 5.0, w: 5.75, h: 1.0, fontSize: 17 });
+text(s, "Real Naive Bayes word pushes (seed-42 training data). Accuracy on the 1,115-message test set.",
+  { x: M, y: 6.95, w: 10, h: 0.3, fontSize: 11 });
+notes(s, "Mohammed Saeed", 40,
+  "Spam filters like these look excellent. Our Naive Bayes filter classifies 98.6 percent of test messages " +
+  "correctly and catches about nine in ten spam messages. We built three classic filters: Naive Bayes, " +
+  "Logistic Regression and a linear SVM; my teammates will explain each one later. They all work the same " +
+  "basic way: every known word pushes a score toward spam or toward normal chat. Claim and prize push " +
+  "strongly toward spam; later and lunch push toward chat. Words the filter has never seen are simply " +
+  "ignored. If the total is above zero, it is spam. And that is the weakness: the filter reads words, not " +
+  "meaning. Change the words, and you can change the verdict, while a person still reads the same message.");
+
+// 3. One message, one rewrite
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P1 });
 s.addText("One spam message, one small rewrite", { placeholder: "title" });
 const colW = (CW - 0.5) / 2;
 text(s, "ORIGINAL", { x: M, y: 1.65, w: colW, h: 0.3, fontSize: 13, bold: true, charSpacing: 1 });
@@ -101,56 +131,23 @@ text(s, [
   { text: "What changed: ", options: { bold: true, color: C.text1 } },
   { text: "the first “М” is Cyrillic; “m.o.b.i.l.e” is dotted; two words are synonyms; ten everyday words are appended. A person still reads the same advert." },
 ], { x: M, y: 5.4, w: CW, h: 0.8, fontSize: 17 });
-text(s, "Real message and real scores, from results/attack_samples_seed42.csv. Positive score = spam.",
+text(s, "A real message from our test set with real scores. Positive score = spam. HAM = normal message.",
   { x: M, y: 6.95, w: 9, h: 0.3, fontSize: 11 });
 notes(s, "Mohammed Saeed", 30,
-  "Here is one real spam message from our test set. On the left, the original: our Naive Bayes model says " +
-  "spam, with a score of plus seven. Positive means spam. On the right, the same message after our attack. " +
-  "The first letter M is a Cyrillic letter that looks identical, the word mobile has dots between the letters, " +
-  "two words are replaced by synonyms, and ten ordinary chat words are added at the end. A person still reads " +
-  "the same advert. The model now says ham, with a score of minus fifty-three. That is the problem we studied.",
-  "If asked what the score is: Naive Bayes' log-odds of spam versus ham; above zero means spam.");
-
-// 3. Baseline
-pres.addSection({ title: "What we built" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we built" });
-s.addText("The professor’s Project 21, in full", { placeholder: "title" });
-const c3 = (CW - 0.6) / 3;
-const base3 = [
-  ["Data", "5,574 SMS", "747 spam (13.4%). Stratified 80/20 split: 4,459 train, 1,115 test. Lower-case, punctuation stripped, stop words removed."],
-  ["Omar · Yahya · Abdullah", "Three models", "Multinomial Naive Bayes (alpha 0.1, the brief’s model), Logistic Regression and a linear SVM. Settings chosen on training data only."],
-  ["The trap", "86.6% for free", "Always answering “ham” is already 86.6% accurate and catches no spam. So we judge by spam recall: the share of spam caught."],
-];
-base3.forEach(([o, h, b], i) => {
-  const x = M + i * (c3 + 0.3);
-  card(s, x, 1.6, c3, 2.65, `card-${i}`);
-  owner(s, o, x + 0.3, 1.85, c3 - 0.6); head(s, h, x + 0.3, 2.2, c3 - 0.6);
-  text(s, b, { x: x + 0.3, y: 2.75, w: c3 - 0.6, h: 1.4, fontSize: 15 });
-});
-[["98.6%", "NB accuracy · recall 0.93"], ["97.9%", "LR accuracy · recall 0.93"], ["98.5%", "SVM accuracy · recall 0.90"]].forEach(([n, l], i) => {
-  const x = M + i * (c3 + 0.3);
-  text(s, n, { x, y: 4.6, w: c3, h: 1.0, fontSize: 60, bold: true, color: C.text1, fontFace: THEME.headFontFace });
-  text(s, l, { x, y: 5.65, w: c3, h: 0.4, fontSize: 16 });
-});
-text(s, "Seed-42 split, as in the brief.", { x: M, y: 6.95, w: 6, h: 0.3, fontSize: 11 });
-notes(s, "Omar Hamdy", 50,
-  "First, the assignment itself. We followed the Project 21 brief: the SMS Spam Collection, 5,574 messages, " +
-  "13.4 percent spam. We lower-case the text, strip punctuation, remove stop words, and use a stratified " +
-  "80/20 split: 4,459 messages for training and 1,115 for testing. The required model is Multinomial Naive " +
-  "Bayes with alpha 0.1. We also trained Logistic Regression and a linear SVM, to see whether the results " +
-  "depend on the model. Naive Bayes reaches 98.6 percent accuracy. But careful: 86.6 percent of the messages " +
-  "are ham, so a model that always says ham is already 86.6 percent accurate and catches no spam at all. " +
-  "That is why from now on we measure spam recall: the share of spam the model catches. Clean, our models " +
-  "catch about nine in ten.",
-  "If asked: Cohen's kappa for NB is 0.937; the majority baseline has kappa 0.");
+  "Here is a real spam message from our test set. On the left, the original: Naive Bayes says spam, with a " +
+  "score of plus seven. On the right, the same message after our attack. The first M is a Cyrillic letter " +
+  "that looks identical, the word mobile has dots between its letters, two words are replaced by synonyms, " +
+  "and ten everyday chat words are added at the end. A person still reads the same advert. The filter now " +
+  "says ham, a normal message, with a score of minus fifty-three. These are the three attacks we built.");
 
 // 4. Attacks
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we built" });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P1 });
 s.addText("Three attacks, all readable", { placeholder: "title" });
+const c3 = (CW - 0.6) / 3;
 const att = [
-  ["A1 · Abdullah Zain", "Disguise", "Change letters inside the spam words.", "FREE → FRЕE (Cyrillic Е)\nclaim → cl4im\ntext → t.e.x.t", "The model has never seen these words, so it ignores them."],
-  ["A2 · Omar Hamdy", "Good words", "Append ten everyday chat words.", "… mobile. 7cfca1a havent guy\nda pa bed afternoon wif", "Each adds evidence for “ham”; together they outvote the spam words."],
-  ["A3 · Yahya Kahilo", "Synonyms", "Swap up to two words for synonyms, picking the swap that lowers the score most.", "Choose → Prefer\nitems → point", "Black-box: it only sees the score, about 188 queries per message."],
+  ["ATTACK 1 · built by Abdullah", "Disguise", "Change letters inside the spam words.", "FREE → FRЕE (Cyrillic Е)\nclaim → cl4im\ntext → t.e.x.t", "The filter has never seen these words, so it ignores them: the spam evidence disappears."],
+  ["ATTACK 2 · built by Omar", "Good words", "Append ten everyday chat words.", "… mobile. 7cfca1a havent guy\nda pa bed afternoon wif", "Each one pushes toward chat; together they outvote the spam words."],
+  ["ATTACK 3 · built by Yahya", "Synonyms", "Swap up to two words for synonyms, keeping the swap that lowers the score most.", "Choose → Prefer\nitems → point", "Black-box: it only sees the score, about 188 tries per message."],
 ];
 att.forEach(([o, h, d, ex, why], i) => {
   const x = M + i * (c3 + 0.3);
@@ -160,59 +157,33 @@ att.forEach(([o, h, d, ex, why], i) => {
   mono(s, ex, x + 0.3, 3.6, c3 - 0.6, 1.35, 14);
   text(s, why, { x: x + 0.3, y: 5.15, w: c3 - 0.6, h: 1.2, fontSize: 15, color: C.text1 });
 });
-text(s, "All three change spam only, keep it readable, and use strengths fixed before the final runs (A1: 60% of target words, A2: 10 words, A3: 2 swaps).",
+text(s, "All three change spam only and keep it readable. Strengths were fixed before the final runs: 60% of the typical spam words, 10 chat words, 2 swaps.",
   { x: M, y: 6.75, w: CW - 1.2, h: 0.5, fontSize: 12 });
-notes(s, "Abdullah Zain, then Omar Hamdy, then Yahya Kahilo", 75,
-  "ABDULLAH (A1): I am Abdullah. My attack, A1, disguises the spam words. FREE gets a Cyrillic E, claim " +
-  "becomes cl4im, text becomes t.e.x.t. A person reads the same word, but the model has never seen these new " +
-  "words in training, so it simply ignores them: the spam evidence disappears. It changes 60 percent of the " +
-  "most typical spam words.\n\n" +
-  "OMAR (A2): My attack, A2, does the opposite: it adds ten ordinary chat words at the end, words like da, bed and " +
-  "afternoon. Each of these words is evidence for normal chat, so together they outvote the spam words. " +
-  "This hits Naive Bayes hardest, because Naive Bayes adds up the evidence word by word.\n\n" +
-  "YAHYA (A3): I am Yahya. My attack, A3, swaps up to two words for synonyms from WordNet, choosing whichever " +
-  "swap lowers the spam score most. It is a black-box attack: it never looks inside the model, it only asks " +
-  "for the score, about 188 times per message. All three attacks change only spam, keep it readable, and their " +
-  "strengths were fixed before we ran the final experiments.",
-  "The combined attack applies A1, then A3, then A2.");
+notes(s, "Mohammed Saeed", 70,
+  "Attack one, disguise, built by Abdullah. It changes letters inside the typical spam words: FREE gets a " +
+  "Cyrillic E, claim becomes c-l-4-i-m, text gets dots. A person reads the same word, but the filter has " +
+  "never seen these new words, so it ignores them, and the spam evidence disappears.\n\n" +
+  "Attack two, good words, built by Omar. It does the opposite: it adds ten everyday chat words at the end. " +
+  "Each one pushes the score toward normal chat, and together they outvote the spam words.\n\n" +
+  "Attack three, synonyms, built by Yahya. It swaps up to two words for synonyms and keeps whichever swap " +
+  "lowers the spam score most. It never looks inside the filter; it only asks for the score, about 188 " +
+  "times per message, like a real spammer testing messages.\n\n" +
+  "All three only touch spam, keep it readable, and their strengths were fixed before our final " +
+  "experiments. Now Kareem will show how we defend against them.",
+  "HAND OVER to Kareem. If asked: the combined attack applies disguise, then synonyms, then good words.");
 
-// 5. Damage
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "What we built" });
-s.addText("Spam recall collapses under the combined attack", { placeholder: "title" });
-const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.dk2, fontSize: 14, fill: { color: HEX.lt2 } } });
-const cell = (t, o = {}) => ({ text: t, options: { fontSize: 18, color: HEX.dk1, ...o } });
-const hit = (t) => cell(t, { bold: true, color: HEX.accent4 });
-s.addTable([
-  [hdr("Model"), hdr("Clean"), hdr("A1 disguise"), hdr("A2 good words"), hdr("A3 synonyms"), hdr("All three")],
-  [cell("Naive Bayes"), cell("0.929"), cell("0.914"), hit("0.379"), cell("0.824"), hit("0.090")],
-  [cell("Logistic Regression"), cell("0.926"), cell("0.867"), cell("0.568"), cell("0.797"), hit("0.042")],
-  [cell("Linear SVM"), cell("0.894"), cell("0.812"), cell("0.517"), cell("0.705"), hit("0.030")],
-], { x: M, y: 1.6, w: CW, colW: [3.1, 1.6, 1.85, 1.95, 1.85, 1.783], rowH: 0.55, border: { type: "solid", pt: 0.75, color: "DEDBD0" },
-  align: "left", valign: "middle", fontFace: "Calibri", margin: [0.06, 0.15, 0.06, 0.15] });
-text(s, "From 9 in 10 to under 1 in 10", { x: M, y: 4.25, w: 6.5, h: 0.8, fontSize: 34, bold: true, color: C.accent4, fontFace: THEME.headFontFace });
-text(s, "spam caught, clean vs all three attacks, no defense", { x: M, y: 5.05, w: 6.5, h: 0.4, fontSize: 16 });
-text(s, [{ text: "Good words hurt Naive Bayes most ", options: { bold: true, color: C.text1 } },
-  { text: "(0.379): it adds up evidence word by word, so enough “ham” words outvote the spam words." }],
-  { x: 7.6, y: 4.3, w: CW - 7.0, h: 1.3, fontSize: 17 });
-text(s, "Spam recall, mean of 5 random splits (seeds 42, 1, 2, 3, 4). Bold orange = worst cells. Source: results/summary_ci.csv.",
-  { x: M, y: 6.95, w: 11, h: 0.3, fontSize: 11 });
-notes(s, "Yahya Kahilo", 40,
-  "Here is the damage, averaged over five random splits. Clean, the models catch about nine in ten spam " +
-  "messages. Each attack alone hurts; good words are the strongest single attack, and Naive Bayes falls to " +
-  "38 percent. But look at the last column: with all three attacks combined, Naive Bayes catches 9 percent, " +
-  "Logistic Regression 4 percent and the SVM 3 percent. From nine in ten to under one in ten.",
-  "If asked: the attack success rate is 90 to 97 percent; under the combined attack NB's ROC-AUC drops to 0.305 (seed 42), worse than chance.");
-
-// 6. Defenses
-pres.addSection({ title: "Defenses and limits" });
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Defenses and limits" });
+// ============================================================================================
+// PART 2 · Kareem Atif: defenses and the live demo
+const P2 = "2 · Defenses and demo (Kareem)";
+pres.addSection({ title: P2 });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P2 });
 s.addText("Undo the disguise, then train on attacks", { placeholder: "title" });
 const c2 = (CW - 0.4) / 2;
 [
-  ["D1 · Kareem Atif", "Normalizer", "Before the model reads a message: look-alike letters back to Latin, dotted letters joined, number-for-letter swaps undone, but only when the result is a word seen in training.",
-    "FRЕE → free · cl4im → claim", "Undoes almost all of A1, at zero cost on clean data. Useless against A2 and A3: they use real words."],
-  ["D2 · Kareem Atif", "Adversarial training", "Attack copies of the training spam with A1, A2 and A3, label them spam, and retrain. Test messages are never touched.",
-    "train = train + attacked spam copies", "Fixes A2 and most of the combined attack. D1 + D2 together work best."],
+  ["DEFENSE 1", "Normalizer", "Before the filter reads a message: look-alike letters back to Latin, dotted letters joined, number-for-letter swaps undone, but only when the result is a word seen in training.",
+    "FRЕE → free · cl4im → claim", "Undoes almost all of the disguise attack, at zero cost on normal messages. Useless against good words and synonyms: they are real words."],
+  ["DEFENSE 2", "Adversarial training", "Attack copies of the training spam with all three attacks, label them spam, and retrain. Test messages are never touched.",
+    "train = train + attacked spam copies", "Fixes the good-words attack and most of the combined attack. Both defenses together work best."],
 ].forEach(([o, h, d, ex, res], i) => {
   const x = M + i * (c2 + 0.4);
   card(s, x, 1.6, c2, 4.95, `defense-${i}`);
@@ -221,23 +192,177 @@ const c2 = (CW - 0.4) / 2;
   mono(s, ex, x + 0.35, 4.2, c2 - 0.7, 0.7, 15);
   text(s, res, { x: x + 0.35, y: 5.15, w: c2 - 0.7, h: 1.1, fontSize: 16, bold: true, color: C.text1 });
 });
-notes(s, "Kareem Atif", 45,
-  "I am Kareem; I worked on the defenses. The first, D1, is a normalizer. Before the model reads a message, " +
-  "it turns look-alike letters back into normal letters, joins dotted letters and undoes number-for-letter " +
-  "swaps, but only when the result is a word seen in training, so normal SMS slang like 2nite stays untouched. " +
-  "It undoes almost all of attack A1 and costs nothing on clean messages. But it cannot help against A2 and A3, " +
-  "because they use real words. So the second defense, D2, is adversarial training: we make attacked copies of " +
-  "the training spam with all three attacks, label them spam, and retrain. We never use the test messages, so " +
-  "there is no leakage.",
-  "If asked: the A3 training copies are made against a model trained on clean data; D2 uses a different random seed from the test attacks.");
+notes(s, "Kareem Atif", 50,
+  "Thank you, Mohammed. I worked on the defenses. The first one is a normalizer. Before the filter reads a " +
+  "message, it turns look-alike letters back into normal letters, joins dotted letters and undoes " +
+  "number-for-letter swaps, but only when the result is a word the filter saw in training, so normal SMS " +
+  "slang like 2nite stays untouched. It undoes almost all of the disguise attack and costs nothing on " +
+  "normal messages. But it cannot help against good words or synonyms, because those are real words.\n\n" +
+  "So the second defense is adversarial training: we make attacked copies of the training spam with all " +
+  "three attacks, label them spam, and retrain. The filter learns what attacked spam looks like. We never " +
+  "touch the test messages, so there is no leakage. Together, the two defenses work best. Let me show you.",
+  "If asked: the attack copies for synonyms are made against a model trained on clean data, with a different random seed from the test attacks.");
 
-// 7. Recovery (native chart)
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Defenses and limits" });
-s.addText("D1 + D2 wins back most of the spam", { placeholder: "title" });
+// Demo
+s = pres.addSlide({ masterName: "ACCENT", sectionTitle: P2 });
+s.addText("Live demo: watch it happen", { placeholder: "title" });
+text(s, [
+  { text: "Pick a spam message: the filter says SPAM.", options: { bullet: { type: "number" }, breakLine: true } },
+  { text: "Apply all three attacks: the undefended filter says HAM, fooled.", options: { bullet: { type: "number" }, breakLine: true } },
+  { text: "With both defenses on, the filter says SPAM again.", options: { bullet: { type: "number" }, breakLine: true } },
+  { text: "Pick another message from the list: same story.", options: { bullet: { type: "number" } } },
+], { x: M, y: 2.3, w: 11, h: 3.0, fontSize: 26, color: C.background1, paraSpaceAfter: 14 });
+text(s, "Presented by Kareem Atif · streamlit run demo/app.py · backup: demo/demo.mp4",
+  { x: M, y: 6.3, w: CW - 1.2, h: 0.4, fontSize: 16, color: C.background1 });
+notes(s, "Kareem Atif", 70,
+  "This app uses our real trained filters; every score is computed live. I pick the prize jackpot message, " +
+  "Naive Bayes, and both defenses on. With no attack, frame one: the marker is far on the spam side of the " +
+  "yellow line. Spam, caught. Now I apply all three attacks. The circled words are the changes. Frame two: " +
+  "the marker slides across the line: ham, the filter is fooled. These blue bars are the added chat words " +
+  "that pulled it over. Frame three is the defended filter: spam, caught again. And it is not one lucky " +
+  "message: I pick the loan offer from the list, and it is the same story. Now my teammates will explain how " +
+  "each filter works inside, starting with Omar and Naive Bayes.",
+  "BEFORE THE TALK: open the app, click through Prize jackpot / Naive Bayes / Both once so the models are loaded. " +
+  "The Message list has 6 real spam and 3 real chat messages from the test set; every spam one shows the full story on all three models. " +
+  "If anything fails, play demo/demo.mp4 and move on. Never debug live. HAND OVER to Omar (switch to his file).");
+
+// ============================================================================================
+// PART 3 · The three models
+const P3 = "3 · The three models (Omar, Yahya, Abdullah)";
+pres.addSection({ title: P3 });
+s = pres.addSlide({ masterName: "ACCENT", sectionTitle: P3 });
+s.addText("Under the hood: three filters", { placeholder: "title" });
+[["Naive Bayes", "Omar Hamdy", "Counts words; adds up how much more typical each is of spam."],
+ ["Logistic Regression", "Yahya Kahilo", "Learns one weight per word; turns the sum into a probability."],
+ ["Linear SVM", "Abdullah Zain", "Learns word weights that keep spam and chat as far apart as possible."]].forEach(([m, who, d], i) => {
+  const x = M + i * (c3 + 0.3);
+  text(s, m, { x, y: 2.6, w: c3, h: 0.6, fontSize: 28, bold: true, color: C.background1, fontFace: THEME.headFontFace });
+  text(s, who, { x, y: 3.25, w: c3, h: 0.4, fontSize: 18, bold: true, color: C.accent5 });
+  text(s, d, { x, y: 3.8, w: c3 - 0.2, h: 1.2, fontSize: 18, color: C.background1 });
+});
+text(s, "Same data, same preprocessing (lower-case, punctuation to spaces, English stop words removed), same attacks and defenses.",
+  { x: M, y: 6.2, w: CW - 1.2, h: 0.65, fontSize: 16, color: C.background1 });
+notes(s, "Omar Hamdy, while switching to his own file", 5,
+  "Show this slide while switching files: Omar's Naive Bayes deck, then Yahya's Logistic Regression deck, " +
+  "then come back here for Abdullah's SVM slides.",
+  "ORDER: Omar about 75 seconds (his slides 4, 7, 8, 10, 11 only), Yahya about 60 seconds (his 3 slides), Abdullah about 60 seconds (next 2 slides).");
+
+// SVM 1
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P3 });
+s.addText("Linear SVM: the widest gap between spam and chat", { placeholder: "title" });
+card(s, M, 1.6, 6.6, 4.95, "svm-how");
+owner(s, "ABDULLAH ZAIN", M + 0.35, 1.85, 5.9);
+head(s, "How it decides", M + 0.35, 2.2, 5.9);
+text(s, [
+  { text: "TF-IDF turns a message into word scores: rare, telling words count more.", options: { bullet: true, breakLine: true } },
+  { text: "The SVM learns one weight per word; score = start + Σ weight × word score; above 0 = spam.", options: { bullet: true, breakLine: true } },
+  { text: "Training picks the weights that leave the widest gap (margin) between spam and chat.", options: { bullet: true, breakLine: true } },
+  { text: "C = 1 balances a wide gap against training mistakes; C = 1 and C = 10 tie in 5-fold cross-validation on training data.", options: { bullet: true } },
+], { x: M + 0.35, y: 2.8, w: 5.9, h: 3.5, fontSize: 16, paraSpaceAfter: 8 });
+card(s, 7.6, 1.6, 5.133, 4.95, "svm-words");
+owner(s, "STRONGEST WORDS (LEARNED WEIGHTS)", 7.95, 1.85, 4.5);
+mono(s, "SPAM          CHAT\nuk     +2.20  liked  −1.12\nmobile +1.99  lt     −0.94\n150p   +1.75  gt     −0.76\ntxt    +1.73  home   −0.74\nclaim  +1.69", 7.95, 2.3, 4.45, 2.5, 15);
+text(s, "lt and gt are leftovers of HTML codes (&lt; &gt;) in the chat messages of the dataset.",
+  { x: 7.95, y: 5.05, w: 4.45, h: 1.2, fontSize: 15 });
+text(s, "Seed-42 training data. Source: results/top_features.csv, results/decision_q2_cv.csv.", { x: M, y: 6.95, w: 9, h: 0.3, fontSize: 11 });
+notes(s, "Abdullah Zain", 35,
+  "I am Abdullah; I built the linear SVM, the disguise attack and the app. Like Logistic Regression, the SVM " +
+  "uses TF-IDF, so rare, telling words count more, and it learns one weight per word. The difference is how " +
+  "it learns: it picks the weights that leave the widest possible gap, the margin, between spam and normal " +
+  "chat. The setting C balances a wide gap against mistakes on the training data; C equal to 1 tied with 10 " +
+  "in cross-validation, so we kept 1. On the right are its strongest words: uk, mobile and 150p mean spam; " +
+  "liked and home mean chat.");
+
+// SVM 2
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P3 });
+s.addText("Accurate, but the margin is no shield", { placeholder: "title" });
+const c4 = (CW - 0.9) / 4;
+[["98.5%", "clean accuracy (seed 42)"], ["0.894", "spam caught, clean"], ["0.030", "spam caught, all three attacks"], ["0.835", "spam caught, both defenses"]].forEach(([n, l], i) => {
+  const x = M + i * (c4 + 0.3);
+  card(s, x, 1.6, c4, 2.3, `svm-stat-${i}`);
+  text(s, n, { x: x + 0.3, y: 1.85, w: c4 - 0.6, h: 1.0, fontSize: 48, bold: true, color: i === 2 ? C.accent4 : (i === 3 ? C.accent1 : C.text1), fontFace: THEME.headFontFace });
+  text(s, l, { x: x + 0.3, y: 2.95, w: c4 - 0.6, h: 0.8, fontSize: 16 });
+});
+text(s, [
+  { text: "Why the margin does not help: ", options: { bold: true, color: C.text1 } },
+  { text: "it protects against small noise. The attacks are not small: disguise removes the spam words, good words add many chat words. The score moves far, not a little." },
+], { x: M, y: 4.3, w: CW, h: 1.0, fontSize: 18 });
+text(s, [
+  { text: "Most hurt by disguise: ", options: { bold: true, color: C.text1 } },
+  { text: "0.812 spam caught under attack 1, the lowest of the three filters; the normalizer brings it back." },
+], { x: M, y: 5.35, w: CW, h: 0.8, fontSize: 18 });
+text(s, "Spam caught = recall, mean of 5 random splits unless marked. Source: results/summary_ci.csv.", { x: M, y: 6.95, w: 9, h: 0.3, fontSize: 11 });
+notes(s, "Abdullah Zain", 30,
+  "The SVM is 98.5 percent accurate and catches about nine in ten spam messages. But under all three attacks " +
+  "it catches only 3 percent. A wide margin protects against small noise, and these attacks are not small: " +
+  "disguise removes the spam words and good words add many chat words, so the score moves far. It is also " +
+  "the filter most hurt by disguise alone. With both defenses it catches 84 percent again. Mohammed will now " +
+  "show the full evaluation.",
+  "HAND OVER to Mohammed.");
+
+// ============================================================================================
+// PART 4 · Mohammed Saeed: evaluation and close
+const P4 = "4 · Evaluation (Mohammed)";
+pres.addSection({ title: P4 });
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P4 });
+s.addText("How we measured", { placeholder: "title" });
+[
+  ["Data", "5,574 SMS", "747 spam (13.4%). Stratified 80/20 split: 4,459 train, 1,115 test. Settings chosen on training data only."],
+  ["The trap", "86.6% for free", "Always answering “ham” is already 86.6% accurate and catches no spam. So we judge by spam recall: the share of spam caught."],
+  ["Not luck", "5 splits", "Everything repeated on 5 random splits with 95% confidence intervals, and McNemar tests on the same messages."],
+].forEach(([o, h, b], i) => {
+  const x = M + i * (c3 + 0.3);
+  card(s, x, 1.6, c3, 2.65, `card-${i}`);
+  owner(s, o.toUpperCase(), x + 0.3, 1.85, c3 - 0.6); head(s, h, x + 0.3, 2.2, c3 - 0.6);
+  text(s, b, { x: x + 0.3, y: 2.75, w: c3 - 0.6, h: 1.4, fontSize: 15 });
+});
+[["98.6%", "Naive Bayes accuracy · recall 0.93"], ["97.9%", "Logistic Regression · recall 0.93"], ["98.5%", "Linear SVM · recall 0.90"]].forEach(([n, l], i) => {
+  const x = M + i * (c3 + 0.3);
+  text(s, n, { x, y: 4.6, w: c3, h: 1.0, fontSize: 60, bold: true, color: C.text1, fontFace: THEME.headFontFace });
+  text(s, l, { x, y: 5.65, w: c3, h: 0.4, fontSize: 16 });
+});
+text(s, "Clean test set, seed-42 split. Sources: results/compendium_overall.csv, results/summary_ci.csv.", { x: M, y: 6.95, w: 9, h: 0.3, fontSize: 11 });
+notes(s, "Mohammed Saeed", 35,
+  "Now the evaluation. On clean messages all three filters are about 98 percent accurate. But careful: 86.6 " +
+  "percent of the messages are normal, so a filter that always says ham is already 86.6 percent accurate and " +
+  "catches no spam at all. That is why we judge by spam recall, the share of spam caught: about nine in ten " +
+  "for all three. And so the numbers are not luck, we repeated everything on five random splits and tested " +
+  "the differences with McNemar's test.");
+
+// Damage
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P4 });
+s.addText("Spam caught collapses under the combined attack", { placeholder: "title" });
+const hdr = (t) => ({ text: t, options: { bold: true, color: HEX.dk2, fontSize: 14, fill: { color: HEX.lt2 } } });
+const cell = (t, o = {}) => ({ text: t, options: { fontSize: 18, color: HEX.dk1, ...o } });
+const hit = (t) => cell(t, { bold: true, color: HEX.accent4 });
+s.addTable([
+  [hdr("Filter"), hdr("Clean"), hdr("Disguise"), hdr("Good words"), hdr("Synonyms"), hdr("All three")],
+  [cell("Naive Bayes"), cell("0.929"), cell("0.914"), hit("0.379"), cell("0.824"), hit("0.090")],
+  [cell("Logistic Regression"), cell("0.926"), cell("0.867"), cell("0.568"), cell("0.797"), hit("0.042")],
+  [cell("Linear SVM"), cell("0.894"), cell("0.812"), cell("0.517"), cell("0.705"), hit("0.030")],
+], { x: M, y: 1.6, w: CW, colW: [3.1, 1.6, 1.85, 1.95, 1.85, 1.783], rowH: 0.55, border: { type: "solid", pt: 0.75, color: "DEDBD0" },
+  align: "left", valign: "middle", fontFace: "Calibri", margin: [0.06, 0.15, 0.06, 0.15] });
+text(s, "From 9 in 10 to under 1 in 10", { x: M, y: 4.25, w: 6.5, h: 0.8, fontSize: 34, bold: true, color: C.accent4, fontFace: THEME.headFontFace });
+text(s, "spam caught, clean vs all three attacks, no defense", { x: M, y: 5.05, w: 6.5, h: 0.4, fontSize: 16 });
+text(s, [{ text: "Good words hurt Naive Bayes most ", options: { bold: true, color: C.text1 } },
+  { text: "(0.379): it adds up evidence word by word, so enough chat words outvote the spam words." }],
+  { x: 7.6, y: 4.3, w: CW - 7.0, h: 1.3, fontSize: 17 });
+text(s, "Spam recall, mean of 5 random splits (seeds 42, 1, 2, 3, 4). Bold orange = worst cells. Source: results/summary_ci.csv.",
+  { x: M, y: 6.95, w: 11, h: 0.3, fontSize: 11 });
+notes(s, "Mohammed Saeed", 35,
+  "Here is the damage, averaged over five splits. Each attack alone hurts; good words are the strongest " +
+  "single attack, and Naive Bayes falls to 38 percent, as Omar explained. But look at the last column: with " +
+  "all three attacks, Naive Bayes catches 9 percent, Logistic Regression 4 percent and the SVM 3 percent. " +
+  "From nine in ten to under one in ten.",
+  "If asked: the attack success rate is 90 to 97 percent; under the combined attack NB's ROC-AUC drops to 0.305 (seed 42), worse than chance.");
+
+// Recovery
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P4 });
+s.addText("Both defenses win back most of the spam", { placeholder: "title" });
 s.addChart(pres.charts.BAR, [
   { name: "Clean, no defense", labels: ["Naive Bayes", "Logistic Regression", "Linear SVM"], values: [0.929, 0.926, 0.894] },
   { name: "All three attacks, no defense", labels: ["Naive Bayes", "Logistic Regression", "Linear SVM"], values: [0.090, 0.042, 0.030] },
-  { name: "All three attacks, D1 + D2", labels: ["Naive Bayes", "Logistic Regression", "Linear SVM"], values: [0.809, 0.838, 0.835] },
+  { name: "All three attacks, both defenses", labels: ["Naive Bayes", "Logistic Regression", "Linear SVM"], values: [0.809, 0.838, 0.835] },
 ], { x: M, y: 1.45, w: CW, h: 5.1, barDir: "bar", barGrouping: "clustered", barGapWidthPct: 60,
   chartColors: [HEX.accent3, HEX.accent2, HEX.accent1], catAxisOrientation: "maxMin",
   valAxisMinVal: 0, valAxisMaxVal: 1, valAxisLabelFormatCode: "0%", dataLabelFormatCode: "0.000",
@@ -247,21 +372,20 @@ s.addChart(pres.charts.BAR, [
   valGridLine: { color: "DEDBD0", size: 0.5 }, catGridLine: { style: "none" },
   showLegend: true, legendPos: "t", legendFontSize: 14, legendColor: HEX.dk2, legendFontFace: "+mn-lt",
   showTitle: false, objectName: "recovery-chart" });
-text(s, "Spam recall, mean of 5 random splits. Not luck: McNemar tests are significant in 5 of 5 splits for every model (Holm-corrected).",
+text(s, "Spam recall, mean of 5 random splits. Not luck: McNemar tests are significant in 5 of 5 splits for every filter (Holm-corrected).",
   { x: M, y: 6.75, w: CW - 1.2, h: 0.5, fontSize: 12 });
-notes(s, "Mohammed Saeed", 30,
-  "With both defenses together, under the full combined attack, the models catch 81, 84 and 83 percent of " +
-  "spam again. We checked that this is not luck: we repeated everything on five random splits, and a McNemar " +
-  "test, which compares the two models on the same messages, is significant in all five splits for every " +
-  "model. Logistic Regression and the SVM lose nothing on clean messages.",
+notes(s, "Mohammed Saeed", 25,
+  "With both of Kareem's defenses, under the full combined attack, the filters catch 81, 84 and 83 percent " +
+  "of spam again. This is significant in all five splits for every filter. Logistic Regression and the SVM " +
+  "lose nothing on clean messages.",
   "Grey = clean, orange = attacked, blue = attacked but defended. 95% confidence intervals are in results/summary_ci.csv.");
 
-// 8. Limits
-s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Defenses and limits" });
+// Limits
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: P4 });
 s.addText("Two honest limits", { placeholder: "title" });
 [
-  ["Leave-one-attack-out", "0.611 → 0.450", "Logistic Regression’s recall under A2 when D2 is trained on A1 and A3 only (seed 42). Training on the other attacks made it worse. Adversarial training protects against attacks it has seen, not new ones."],
-  ["Clean cost for Naive Bayes", "−1.5 points", "NB’s clean accuracy with D1 + D2 (± 0.4 over 5 splits). Inside our 2-point budget, but real (McNemar, Holm p = 0.025). Spam copies full of ham words teach NB that those words also mean spam."],
+  ["NEW ATTACKS ARE NOT COVERED", "0.611 → 0.450", "Logistic Regression’s spam caught under good words when adversarial training saw only the other two attacks (seed 42). It got worse. Adversarial training protects against attacks it has seen, not new ones."],
+  ["A SMALL PRICE FOR NAIVE BAYES", "−1.5 points", "Naive Bayes’ clean accuracy with both defenses (± 0.4 over 5 splits). Inside our 2-point budget, but real (McNemar, Holm p = 0.025): spam copies full of chat words teach it that those words also mean spam."],
 ].forEach(([o, n, b], i) => {
   const x = M + i * (c2 + 0.4);
   card(s, x, 1.6, c2, 4.4, `limit-${i}`);
@@ -271,40 +395,19 @@ s.addText("Two honest limits", { placeholder: "title" });
 });
 text(s, "Logistic Regression and the linear SVM pay no clean cost. Sources: results/loao_seed42.csv, results/clean_cost_ci.csv, results/mcnemar_summary.csv.",
   { x: M, y: 6.6, w: CW - 1.2, h: 0.5, fontSize: 12 });
-notes(s, "Kareem Atif", 35,
-  "Two honest limits. First: adversarial training only protects against attacks it has seen. When we trained " +
-  "it without the good-words attack, Logistic Regression caught 45 percent of good-words spam instead of 61 " +
-  "percent: worse than no defense at all. Second: Naive Bayes pays a price. With the defenses it is about 1.5 " +
-  "points less accurate on normal traffic. That is inside our 2-point budget, but it is real and statistically " +
-  "significant.",
-  "Say this plainly: it is the slide that makes the work credible. Naive Bayes with A2 held out shows the same pattern (0.443 → 0.456).");
+notes(s, "Mohammed Saeed", 30,
+  "Two honest limits. First, adversarial training only protects against attacks it has seen. When we trained " +
+  "it without the good-words attack, Logistic Regression caught 45 percent of good-words spam instead of 61: " +
+  "worse than no defense. Second, Naive Bayes pays a small price: about 1.5 points less accuracy on normal " +
+  "messages. Inside our 2-point budget, but real.",
+  "Say this plainly: it is the slide that makes the work credible. Naive Bayes with good words held out shows the same pattern (0.443 → 0.456).");
 
-// 9. Demo
-pres.addSection({ title: "Demo and close" });
-s = pres.addSlide({ masterName: "ACCENT", sectionTitle: "Demo and close" });
-s.addText("Live demo: watch it happen", { placeholder: "title" });
-text(s, [
-  { text: "Pick a spam message: every model says SPAM.", options: { bullet: { type: "number" }, breakLine: true } },
-  { text: "Apply all three attacks: Naive Bayes now says HAM, fooled.", options: { bullet: { type: "number" }, breakLine: true } },
-  { text: "With D1 + D2 on, the defended model says SPAM again.", options: { bullet: { type: "number" } } },
-], { x: M, y: 2.4, w: 10.5, h: 2.4, fontSize: 26, color: C.background1, paraSpaceAfter: 14 });
-text(s, "Presented by Abdullah Zain · streamlit run demo/app.py · backup: demo/demo.mp4",
-  { x: M, y: 6.3, w: CW - 1.2, h: 0.4, fontSize: 16, color: C.background1 });
-notes(s, "Abdullah Zain", 60,
-  "Now the live demo. This app uses our real trained models; every score is computed live. I pick the prize " +
-  "message and Naive Bayes, with both defenses on. With no attack, frame one: the marker is far on the spam " +
-  "side of the yellow line. Spam, caught. Now I apply all three attacks. The circled words are the changes. " +
-  "Frame two: the marker slides across the line: ham, the filter is fooled. These blue bars are the added chat " +
-  "words that pulled it over. Frame three is the defended model: spam, caught again.",
-  "BEFORE THE TALK: open the app, select Prize jackpot / Naive Bayes / Both, and click once so the models are loaded. " +
-  "If anything fails, play demo/demo.mp4 and move on. Never debug live.");
-
-// 10. Takeaways
-s = pres.addSlide({ masterName: "DARK", sectionTitle: "Demo and close" });
+// Takeaways
+s = pres.addSlide({ masterName: "DARK", sectionTitle: P4 });
 s.addText("Takeaways", { placeholder: "title", y: 0.7, h: 0.9, fontSize: 40 });
 [
-  "Bag-of-words spam filters are about 98% accurate and still easy to fool with readable edits.",
-  "Normalization plus adversarial training recovers most of the loss: recall 0.03–0.09 back to 0.81–0.84.",
+  "Word-counting spam filters are about 98% accurate and still easy to fool with readable edits.",
+  "Normalization plus adversarial training recovers most of the loss: spam caught 0.03–0.09 back to 0.81–0.84.",
   "That protection covers only the attacks we trained on. “Evasion-proof” is a question, not a promise.",
 ].forEach((t, i) => {
   const y = 1.95 + i * 1.25;
@@ -314,20 +417,20 @@ s.addText("Takeaways", { placeholder: "title", y: 0.7, h: 0.9, fontSize: 40 });
 text(s, "Questions? Each of us answers for our own part.  ·  github.com/ZGxED/Spam-Evasion",
   { x: M, y: 6.3, w: CW, h: 0.45, fontSize: 18, color: C.accent5 });
 notes(s, "Mohammed Saeed", 20,
-  "To sum up: bag-of-words spam filters are about 98 percent accurate, and still easy to fool with readable " +
+  "To sum up: word-counting spam filters are about 98 percent accurate and still easy to fool with readable " +
   "edits. Normalization plus adversarial training wins most of it back. But that protection covers only the " +
   "attacks we trained on, so evasion-proof is a question, not a promise. Thank you. Each of us can answer " +
   "questions about our own part.",
-  "Q&A routing: Naive Bayes, A2, data → Omar. Logistic Regression, A3 → Yahya. SVM, A1, the app → Abdullah. " +
-  "Defenses → Kareem. Statistics, design, limits → Mohammed. Answer in two sentences, then stop. Never guess a number.");
+  "Q&A routing: Naive Bayes, good words → Omar. Logistic Regression, synonyms → Yahya. SVM, disguise, the app → Abdullah. " +
+  "Defenses → Kareem. Data, statistics, limits → Mohammed. Answer in two sentences, then stop. Never guess a number.");
 
 // ============================================================================================
 // Backup slides (show only when a question needs them)
 pres.addSection({ title: "Backup for questions" });
 
-// B1. Project 21 tables
+// B1. Naive Bayes baseline tables
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Backup for questions" });
-s.addText("Backup: Naive Bayes, Project 21 evaluation", { placeholder: "title" });
+s.addText("Backup: Naive Bayes, full baseline evaluation", { placeholder: "title" });
 s.addImage({ path: path.join(ROOT, "results", "cm_nb.png"), x: M, y: 1.55, w: 5.2, h: 4.4, sizing: { type: "contain", w: 5.2, h: 4.4 },
   altText: "Naive Bayes confusion matrix on the test set: 960 ham correct, 6 ham flagged as spam, 10 spam missed, 139 spam caught" });
 s.addTable([
@@ -341,10 +444,10 @@ text(s, [
   { text: "Class priors learned (fit_prior=True): ham 0.866, spam 0.134. Vocabulary: 3,348 words.", options: { breakLine: true } },
   { text: "Top spam words: claim, prize, 150p, tone, 18. Top ham words: gt, lt, da, lor, later." },
 ], { x: 6.3, y: 3.5, w: 6.433, h: 2.4, fontSize: 15, paraSpaceAfter: 8 });
-text(s, "Seed-42 test set (1,115 messages). Sources: results/compendium_*.csv, results/top_features.csv, results/nb_attributes.csv.",
+text(s, "Seed-42 test set (1,115 messages). Sources: results/compendium_nb_*.csv, results/top_features.csv, results/nb_attributes.csv.",
   { x: M, y: 6.95, w: 11, h: 0.3, fontSize: 11 });
 notes(s, "Omar Hamdy (only if asked)", 30,
-  "Show this if the professor asks for the Project 21 tables. Naive Bayes misses 10 of 149 spam messages and " +
+  "Show this if asked for the baseline tables. Naive Bayes misses 10 of 149 spam messages and " +
   "wrongly flags 6 of 966 ham messages. Precision 0.96 and recall 0.93 for spam. The gt and lt ham words are " +
   "HTML leftovers in the dataset.");
 

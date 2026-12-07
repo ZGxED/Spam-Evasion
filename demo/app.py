@@ -29,16 +29,42 @@ MODELS = {"nb": "Naive Bayes", "lr": "Logistic Regression", "svm": "Linear SVM"}
 ATTACKS = {"none": "No attack", "a1": "Disguise", "a2": "Good words", "a3": "Synonyms",
            "combined": "All three"}
 DEFENSES = {"base": "None", "d1": "Normalize", "d2": "Retrain", "d1d2": "Both"}
+# Real messages from the seed-42 test set. Every spam one is caught clean, fooled by "All three",
+# and caught again with defense "Both", on all three models. The chat ones stay chat everywhere.
 EXAMPLES = {
-    "Prize jackpot": "URGENT! You have won a 1 week FREE membership in our £100,000 Prize Jackpot! "
-                     "Txt the word: CLAIM to No: 81010",
-    "Free phone": "Congratulations! You've been selected to receive a free mobile phone. "
-                  "Call 09061701461 to claim your prize now. Valid 12hrs only",
-    "Lunch plans (real chat)": "Hey, are we still on for lunch later? I'll be home by six.",
+    "Spam · Prize jackpot": "URGENT! You have won a 1 week FREE membership in our £100,000 Prize "
+                            "Jackpot! Txt the word: CLAIM to No: 81010 T&C www.dbuk.net LCCLTD POBOX "
+                            "4403LDNW1A7RW18",
+    "Spam · £800 prize draw": "URGENT! We are trying to contact U. Todays draw shows that you have won a "
+                              "£800 prize GUARANTEED. Call 09050001295 from land line. Claim A21. "
+                              "Valid 12hrs only",
+    "Spam · Free ringtone": "Get ur 1st RINGTONE FREE NOW! Reply to this msg with TONE. Gr8 TOP 20 tones "
+                            "to your phone every week just £1.50 per wk 2 opt out send STOP "
+                            "08452810071 16",
+    "Spam · Loan offer": "Loan for any purpose £500 - £75,000. Homeowners + Tenants welcome. Have you "
+                         "been previously refused? We can still help. Call Free 0800 1956669 or text "
+                         "back 'help'",
+    "Spam · Final contact": "IMPORTANT MESSAGE. This is a final contact attempt. You have important "
+                            "messages waiting out our customer claims dept. Expires 13/4/04. Call "
+                            "08717507382 NOW!",
+    "Spam · iPod winner": "WIN: We have a winner! Mr. T. Foley won an iPod! More exciting prizes soon, "
+                          "so keep an eye on ur mobile or visit www.win-82050.co.uk",
+    "Chat · Bread and milk": "Babe, have you got enough money to pick up bread and milk ? And I'll give "
+                             "you it back when you get home ?",
+    "Chat · Shopping": "Boo what time u get out? U were supposed to take me shopping today. :(",
+    "Chat · Missed train": "Kind of. Just missed train cos of asthma attack, nxt one in half hr so "
+                           "driving in. not sure where to park.",
 }
+
+
+def load_example():
+    """Picking a message in the list replaces the text box (which otherwise keeps its own state)."""
+    st.session_state["text"] = EXAMPLES[st.session_state["example"]]
+
+
 MODEL_TXT = {
     "nb": "Naive Bayes counts the words and adds up how much more typical each one is of spam "
-          "than of normal chat. It is the professor's Project 21 model.",
+          "than of normal chat. It is our main model.",
     "lr": "Logistic Regression gives every word a learned weight and adds the weights up. "
           "TF-IDF makes rare, telling words count more than common ones.",
     "svm": "A linear SVM also adds up word weights, chosen to keep spam and normal chat as far "
@@ -285,8 +311,10 @@ tab_play, tab_res, tab_about = st.tabs(["Replay", "Results", "About"])
 with tab_play:
     left, right = st.columns([1, 3.1], gap="large")
     with left:
-        ex = st.selectbox("Message", list(EXAMPLES), key="example")
-        text = st.text_area("Edit it or type your own", EXAMPLES[ex], height=150, key="text")
+        st.session_state.setdefault("example", next(iter(EXAMPLES)))
+        st.session_state.setdefault("text", EXAMPLES[st.session_state["example"]])
+        st.selectbox("Message", list(EXAMPLES), key="example", on_change=load_example)
+        text = st.text_area("Edit it or type your own", height=150, key="text")
         name = st.selectbox("Model", list(MODELS), format_func=MODELS.get, key="model")
         which = st.radio("Spammer's attack", list(ATTACKS), format_func=ATTACKS.get, horizontal=True,
                          key="attack")
@@ -439,7 +467,7 @@ with tab_res:
         show_csv("attack_samples_seed42.csv")
     with st.expander("Statistics: McNemar tests, Holm-corrected"):
         show_csv("mcnemar_summary.csv")
-    with st.expander("Project 21 tables: confusion matrices, per-class metrics, top words"):
+    with st.expander("Baseline tables: confusion matrices, per-class metrics, top words"):
         mname = st.radio("Model", list(MODELS), format_func=MODELS.get, horizontal=True, key="res_model")
         show_png(f"cm_{mname}.png")
         show_csv(f"compendium_{mname}_per_class.csv")
@@ -456,8 +484,8 @@ with tab_about:
     st.markdown("""
 ## About this project
 **Question:** how easily can a spammer fool classic text classifiers with small, readable edits,
-and how much can cheap defenses recover? It extends Project 21 (SMS Spam Detection) of the AI
-course compendium.
+and how much can cheap defenses recover? It starts from a standard Naive Bayes SMS spam filter and
+extends it with attacks, defenses and two more models.
 
 - **Data:** the SMS Spam Collection, 5,574 messages, 13.4% spam, stratified 80/20 split.
 - **Models:** Multinomial Naive Bayes, Logistic Regression, linear SVM, on bag-of-words features.

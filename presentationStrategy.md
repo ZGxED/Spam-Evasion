@@ -4,7 +4,7 @@ Step 1 of 2: the structure, the priorities and the reasons. Step 2 (next) is the
 script per person, written into the slides' speaker notes.
 
 **Slot:** Monday, last group, 6:30–6:45 pm, about 10–15 minutes for talk *and* discussion.
-**Slides:** the existing 10-slide deck (https://claude.ai/artifact/9JmgJf2yajp7p8a1QzwM82).
+**Slides:** `presentation/` (main deck plus Omar's and Yahya's decks).
 **Team:** P1 Omar Hamdy · P2 Yahya Kahilo · P3 Abdullah Zain · P4 Kareem Atif · P5 Mohammed Saeed.
 
 ---
@@ -79,37 +79,34 @@ it is real code, not slides.
 - Math of TF-IDF, the SVM optimisation, logistic loss.
 - Any number with three decimals spoken aloud. Say "about 9 in 10", show 0.929 on the slide.
 
-## 4. Running order and time (target 7 minutes, then questions)
+## 4. Running order and time (updated 7 Dec: the team's flow, about 10 minutes, then questions)
 
-| # | Slide | Speaker | Time | What the professor should take away |
+Files: the main deck `presentation/Evasion-Proof-Spam-Detection.pptx`, Omar's
+`Spam-Evasion Project_ P1 Defense.pptx` and Yahya's `Logistic Regression_ The SMS Spam Classifier (1).pptx`.
+Open all three and the app before the talk.
+
+| Part | Slides | Speaker | Time | What the professor should take away |
 | --- | --- | --- | --- | --- |
-| 1 | Title | Mohammed Saeed | 0:20 | Who we are, the question |
-| 2 | One message, one rewrite | Mohammed Saeed | 0:30 | Small edits flip the verdict |
-| 3 | Project 21 baseline | Omar Hamdy | 0:50 | We did the assignment; accuracy misleads |
-| 4 | Three attacks | Abdullah Zain (A1), Omar Hamdy (A2), Yahya Kahilo (A3) | 1:15 | Three clear mechanisms |
-| 5 | The damage | Yahya Kahilo | 0:40 | 9 in 10 → under 1 in 10, all models |
-| 6 | Two defenses | Kareem Atif | 0:45 | Undo the disguise; train on attacks |
-| 7 | The recovery | Mohammed Saeed | 0:30 | Back to about 8 in 10, and not luck |
-| 8 | Two honest limits | Kareem Atif | 0:35 | Doesn't transfer; NB pays a small price |
-| 9 | Live demo | Abdullah Zain | 1:00 | It is real, running code |
-| 10 | Takeaways | Mohammed Saeed | 0:20 | The three-line summary, then questions |
-| | **Total** | | **≈ 6:45** | |
+| 1 | Main 1–4: title, the problem, one message rewritten, the three attacks | Mohammed Saeed | 2:35 | Filters count words, so readable edits fool them |
+| 2 | Main 5–6: two defenses, live demo | Kareem Atif | 2:00 | Undo the disguise; train on attacks; it works live |
+| 3a | Main 7 (divider), then Omar's deck, slides 4, 7, 8, 10, 11 only | Omar Hamdy | 1:15 | How NB decides, and why good words hit it hardest |
+| 3b | Yahya's deck, 3 slides | Yahya Kahilo | 1:00 | How LR weighs words; why balanced and C=10 |
+| 3c | Main 8–9: SVM | Abdullah Zain | 1:05 | Max margin; accurate but no shield |
+| 4 | Main 10–14: measuring, damage, recovery, limits, takeaways | Mohammed Saeed | 2:25 | 9 in 10 → under 1 in 10 → about 8 in 10, and the limits |
+| | **Total** | | **≈ 10:20** | about 4–5 minutes left for questions |
 
-That leaves **6–8 minutes for discussion** in a 15-minute slot. Each person speaks; nobody speaks
-more than about 2 minutes, which satisfies "everyone takes part".
+**Why this order works:** hook (the problem and the attacks) → fix (defenses, shown live) → under the hood
+(each owner explains their filter) → proof (the numbers). Mohammed names the three filters on slide 2, so the
+attacks and the demo make sense before the model parts.
 
-**Why this split:** each person presents the part they own, so the professor's follow-up questions
-land on someone who knows the answer. Yahya takes the damage slide because his attack and his ROC
-curves are part of it; Mohammed opens and closes because he holds the whole picture.
+**Rules for the model parts:** about one minute each. Omar must skip his overview, scope, code, metrics,
+limitations, Q&A and image-source slides (they repeat others' parts or are not for showing); his Q&A slide is
+for revision only.
 
-### If the slot shrinks to 10 minutes (5-minute version)
+### If time is short
 
-Cut in this order:
-1. Slide 7 (recovery): say its number during the demo instead.
-2. Slide 3 to 30 seconds: data, NB, and the 86.6% trap only.
-3. Slide 10: Mohammed says the one-line story and opens questions.
-
-Never cut: the attacks, the damage number, the defenses, the limit, the demo.
+Cut in this order: Omar's smoothing slide; the SVM's first slide (keep the numbers slide); the recovery chart
+(say "back to about 8 in 10" on the limits slide). Never cut: the attacks, the demo, the damage table, the limits.
 
 ## 5. What to say per section, and what not to get lost in
 
