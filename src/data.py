@@ -5,7 +5,7 @@ import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.model_selection import train_test_split
 
-from .config import TEST_SIZE, TOP_HAM_K, TOP_SPAM_K
+from .config import A1_MIN_SPAM_DOCS, TEST_SIZE, TOP_HAM_K, TOP_SPAM_K
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "SMSSpamCollection"
 
@@ -55,3 +55,20 @@ def top_ham_tokens(X_train, y_train, k=TOP_HAM_K):
     """Log-odds ranked ham-indicative tokens, stopwords removed."""
     vocab, lo = _log_odds(X_train, y_train)
     return list(vocab[np.argsort(lo)[:k]])
+
+
+def top_spam_words(X_train, y_train, k=TOP_SPAM_K, min_spam_docs=A1_MIN_SPAM_DOCS):
+    """A1 targets: log-odds ranked spam WORDS (alphabetic, 3+ letters) that occur in at least
+    `min_spam_docs` training spam messages. top_spam_tokens is dominated by rare numbers and codes
+    (150p, 08000930705) that cannot be obfuscated as words and appear in few messages."""
+    cv = CountVectorizer(lowercase=True, stop_words="english", min_df=2)
+    X = cv.fit_transform(X_train)
+    y = np.asarray(y_train)
+    vocab = cv.get_feature_names_out()
+    spam_docs = np.asarray((X[y == 1] > 0).sum(axis=0)).ravel()
+    spam_counts = np.asarray(X[y == 1].sum(axis=0)).ravel() + 1.0
+    ham_counts = np.asarray(X[y == 0].sum(axis=0)).ravel() + 1.0
+    lo = np.log(spam_counts / spam_counts.sum()) - np.log(ham_counts / ham_counts.sum())
+    keep = [i for i in np.argsort(-lo)
+            if vocab[i].isalpha() and len(vocab[i]) >= 3 and spam_docs[i] >= min_spam_docs]
+    return [str(vocab[i]) for i in keep[:k]]
